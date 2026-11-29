@@ -1,5 +1,7 @@
 # Vaachak Leisure — Combined Comics, Audiobooks, Settings & AI Provider Requirements
 
+> **v2.0.0 status:** Historical combined requirements with subsequent owner-approved scope changes. The [v2.0.0 release record](D91_RELEASE_V2_0_0.md) supersedes prior native AI migration/management-prompt obligations, development-version migration requirements and mandatory live Internal AI-G732 acceptance for this release. Existing CI/security thresholds remain unchanged. The acceptance matrix remains evidence-specific.
+
 **Handoff:** 2026-11-23  
 **Target:** `vaachak-platform/vaachak-mobile`, Leisure Android application (`:leisure`, shared `:core`)  
 **Integration reference:** `aimindseye/zinwaq25-sableos`, `sable-src/apps/common/reader/`  

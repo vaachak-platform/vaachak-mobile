@@ -1,5 +1,7 @@
 # Integrated local audiobook candidate
 
+> **v2.0.0 status:** Historical initial audiobook candidate. The shipped Audio shelf now uses the cover-grid and dedicated player, includes exact-original-file recovery and local storage inspection, and shows finished titles at 100%. The earlier claims below about no relink or pending implementation are superseded. See [current user guide](../USER_GUIDE.md) and [D91 release record](D91_RELEASE_V2_0_0.md).
+
 Base: `af8d3f8efb06b9aa5d4709d3b83e61c354ac2aee` (merged PR 72). Acceptance remains pending until actual Android/CI evidence is collected. The implementation is independent of EPUB, Comics, TTS, sync credentials, Room v4 and release signing.
 
 ## Continue behavior

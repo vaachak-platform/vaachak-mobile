@@ -1,4 +1,25 @@
-# Vaachak Mobile Roadmap
+# Vaachak Mobile roadmap
+
+**Current release:** [v2.0.0](https://github.com/vaachak-platform/vaachak-mobile/releases/tag/v2.0.0), published November 28, 2026 (US Eastern time). D90 and D91 are closed. This section supersedes the pre-release delivery plan below; historical acceptance rows are not automatically promoted to PASS.
+
+## Current priorities
+
+| Track | Status / next action |
+| --- | --- |
+| EPUB, Comics, Audio | Shipped; maintenance and fixes from real use |
+| Unified Settings and library | Shipped; e-ink/accessibility improvements as needed |
+| Gemini, Cloudflare | Shipped; maintain compatibility, model selection and provider diagnostics |
+| Internal AI-G732 | Configuration exists; live acceptance deferred until gateway readiness |
+| PDF | Planned, not supported by v2.0.0 Books picker/reader |
+| iOS, additional media AI | Future work; no delivery dates committed |
+| Sync, OPDS, TTS, Indian languages | Ongoing maintenance and accessibility improvements |
+
+See [release evidence](docs/product/D91_RELEASE_V2_0_0.md) for what was actually verified, signing transition and limits. The owner-approved release scope excludes development-version AI migration and the live unfinished gateway. Existing CI/security gates stay unchanged. Retain the current production package and registered signing certificate for future updates; increase versionCode for each new published APK. Use local signing and manual publication.
+
+The [acceptance matrix](docs/product/ACCEPTANCE_MATRIX.csv) remains historical case-level evidence; pending compound cases have not been silently converted to passing. Update individual cases only with supporting evidence. The historical plan below is preserved for traceability, not a current requirement to repeat the release or implement already shipped features.
+
+<details>
+<summary>Historical coordinated delivery plan (2026-11-23)</summary>
 
 **Repository:** [`vaachak-platform/vaachak-mobile`](https://github.com/vaachak-platform/vaachak-mobile)  
 **Maintained in Git:** this file is the canonical product roadmap for the Android `:leisure` app and shared `:core` module.  
@@ -127,3 +148,5 @@ Detailed procedure: [Local release signing and manual publication](docs/RELEASE_
 - [Acceptance matrix](docs/product/ACCEPTANCE_MATRIX.csv) — 24 stable P0–P3 acceptance IDs with expected verification.
 - [Roadmap issue reconciliation guide](docs/product/ROADMAP_BACKLOG.md) — proposed grouped work items to compare with any existing GitHub issues.
 - [Vaachak repository](https://github.com/vaachak-platform/vaachak-mobile) and the existing README for product direction.
+
+</details>

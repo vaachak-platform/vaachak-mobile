@@ -1,5 +1,7 @@
 # AI repository / Settings repository compatibility
 
+> **v2.0.0 status:** Historical branch compatibility repair, not current installation or security guidance. Its plaintext DataStore credential description is superseded by VAI3 encrypted storage; see [Security](../SECURITY.md) and [User Guide](USER_GUIDE.md). Do not apply old source ZIPs.
+
 ## Why this replacement exists
 
 The adaptive Settings delivery added per-vault Comics options to `SettingsRepository`, but its source snapshot did not include provider-selection and private-gateway APIs referenced by the working copy of `AiRepository.kt`. The Android build stopped in `:core:compileDebugKotlinAndroid` before the UI could be exercised.

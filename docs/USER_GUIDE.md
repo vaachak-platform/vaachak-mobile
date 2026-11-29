@@ -1,168 +1,100 @@
-# 📖 Vaachak User Guide
+# Vaachak v2.0.0 user guide
 
-Welcome to **Vaachak**, your distraction-free, AI-powered E-Ink reader. This guide will help you configure the app, customize your reading experience, and master the AI features.
+For Android 11 and later. Start with the [installation guide](INSTALL_INSTRUCTIONS.md). The [v2.0.0 screenshot gallery](images/v2.0.0/README.md) follows the screens below. Screens vary with window width, theme and font scale.
 
----
+## 1. First launch and library navigation
 
----
+Choose whether to use local multi-user profiles and whether to start offline. Offline Mode is the default. The main tabs are **Books**, **Comics**, **Audio** and **Settings**. Each media tab has a cover library and a dedicated reading or playback screen. The clock icon opens recent reading/listening; the folder icon opens the full collection. Search and sort are available in the full collection. Import actions appear in the library view.
 
-## 🚀 1. Getting Started
+In **Settings → General**, use **Reader Profiles** and **Local Multi-User Mode** to manage local profiles, **Offline Mode** for network access and **App-wide Theme** for LCD/e-ink appearance. Optional reader-profile PINs are distinct from the Android screen lock. Switch to the intended profile before importing media or configuring providers.
 
-### 🤖 Intelligence Setup (Bring Your Own Key)
-Vaachak follows a strict privacy model. Your AI keys are stored securely on your device and are never sent to our servers.
-1. Open the app and tap the **Settings (Gear Icon)** in the top bar.
-2. Navigate to **Intelligence Settings**.
-3. **Gemini API Key:** Enter your key to unlock Summaries, Recaps, and Text Explanations. *(Get one free at [Google AI Studio](https://aistudio.google.com/)).*
-4. Tap **Save**. The "AI Status" indicator will turn green.
+## 2. Books (EPUB)
 
-### ☁️ Vault Sync Setup (Zero-Knowledge)
-Vaachak can securely sync your reading progress across devices. All data is encrypted with a password *before* leaving your device.
-1. Navigate to **Sync Settings**.
-2. **Network Selection:** Ensure "Use Local Server" is turned **OFF** to use the global cloud network.
-3. **Create Identity:** Enter a Username and a strong Password.
-    * *Warning: Your password is used to mathematically generate your encryption keys. If you forget this password, your cloud data cannot be recovered by anyone, including the server administrators.*
-4. Tap **Register** (for first-time setup) or **Login**.
-5. Once authenticated, your device will automatically sync your progress in the background.
+1. Open **Books**, select the folder/library view and tap **+**. Select an EPUB document using Android's file picker.
+2. Tap its cover to read; the app keeps reading progress. Use the clock view for recent books. Search and sort the full collection by title, recent or progress.
+3. In the reader, use the toolbar for the table of contents, book search, bookmarks/highlights and reading settings. Tap a chapter or search result to navigate to it.
+4. Open reading settings to adjust theme, font, size, layout, line/paragraph spacing and margins. Turn off publisher styles when custom typography controls require it. Default appearance is configured in **Settings → Reading & TTS → Default Book Appearance**.
+5. Use **Speech & Narration** under Reading & TTS for Android text-to-speech preferences. Available languages, voices and offline support depend on installed TTS engines and voice data.
 
----
+PDF is not a supported Books import/reader format in v2.0.0. Do not rename PDF files to EPUB.
 
-## 📚 2. The Bookshelf
+## 3. Comics and manga
 
-### Importing Books
-1.  Tap the **Floating Action Button (+)** at the bottom right.
-2.  Select an `.epub` file from your device storage.
-3.  The book will appear in your "Library" grid.
+1. Open **Comics → folder**. Tap **+** to import CBZ or CBR archives, or **Import image folder** for an ordered folder of page images. Select accessible local files; the importer validates supported formats and bounded input.
+2. Tap a cover to open the comic. Recent reading is available via the clock icon. Use the page controls or supported gestures; pinch to zoom and double-tap to magnify.
+3. In the reader's options menu, choose **Pages · Left to right**, **Manga · Right to left**, **Vertical pager**, **Continuous vertical scroll** or **Webtoon**. Choose page fit/width/fill as available. Fill can crop; pan to inspect the page. Use **Reset to global defaults** to remove the title override.
+4. Set profile-wide preferences in **Settings → Comics**. The reader retains its position and title-specific overrides.
+5. From a cover's more-options menu, choose **Relink original media** if a recoverable original is missing. Select the matching original archive or folder. Verification must succeed; a different edition is not a replacement. **Remove** removes the library entry/imported copy, not the original external source.
 
-![img_2.png](images/img_2.png)![img_3.png](images/img_3.png)
+## 4. Audiobooks
 
+1. Open **Audio → folder**. Tap the floating **+** to select audio files or the small folder action to import a folder. Keep the import screen open until it finishes. Formats include MP3, M4A/M4B and other supported local audio; actual decoding depends on Android/Media3. A folder's tracks are ordered as a single audiobook.
+2. Tap a cover to open the dedicated player. Use previous chapter, rewind, play/pause, forward and next chapter; drag the seek bar to change position. Tap the chapters icon to jump to a chapter. Embedded chapter support varies; track markers are a fallback.
+3. Tap **Playback settings** for speed (0.5×–3×), skip-back/forward and sleep timer (Off, 15/30/60 minutes or end of chapter). Global defaults are under **Settings → Audiobooks**; title overrides remain until **Reset to default**. Defaults are 1×, back 15 seconds, forward 30 seconds.
+4. Return to the Audio shelf using Back. Playback can continue through the media service; the now-playing row offers pause/resume and returns to the player. System media controls depend on OS permissions and device behavior.
+5. The clock view lists unfinished titles with saved progress. Completed audiobooks remain in the folder view with 100% progress and can be replayed.
+6. Cover menu → **Restore original files** verifies matching original files/folder and retains saved position/preferences. Stop playback first. The library overflow menu provides **Check local storage**; it is a read-only inspection. **Remove** deletes the profile's imported copy and progress, not original source files.
 
-### Quick Recall (History)
-Lost track of the plot?
-Before opening  book, get a quick reminder of the plot tension.
-* Look for the **History ()** icon on any book card in the "Continue Reading" row.
-* Tap it to see a 2-sentence briefing of what's happening in that book.
+Imported audio is copied to app-private storage and can play offline after import. Allow enough storage; uninstalling clears private copies. Audiobook playback preferences are independent of book TTS. Do not assume local comic/audio content and positions are backed up by book synchronization.
 
-!![img_18.png](images/img_18.png)
+## 5. Configure AI providers
 
-### "The Story So Far" (Reading Session Recap)
+AI is optional and needs network access. In **Settings → General**, turn **Offline Mode** off when you choose to use network features. Use a secure Android screen lock (PIN/pattern/password or OS-supported secure unlock) and the intended reader profile. AI credentials are saved separately for each provider.
 
-1. Look for the **Sparkle (✨)** icon on bookshelf screen.
-2.  Vaachak generates a spoiler-free summaries of books you have read based *only* on the highlights saved in your notes and a brief 'Who's Who' of characters until now ..
-3.  **Auto-Save Recaps:** This setting in Settings screen automatically stores summaries in your Highlights with tag "Recap".
----
-![img_19.png](images/img_19.png)
-![img_20.png](images/img_20.png)
-![img_21.png](images/img_21.png)
+Open **Settings → AI & Providers**. There are two destinations: **External Providers** and **Internal — AI-G732**. Opening a destination does not activate it. **Save Changes** selects that destination's text provider and persists nonsecret configuration. Cloudflare Visualize is independent of the selected text provider.
 
-## 👓 3. Reading Experience
+### Google Gemini (text)
 
-### Reader Controls
-* **Top Bar:** Table of Contents, Search, Highlights, and Settings.
-* **Bottom Bar:** Chapter Progress, Battery %, and Clock (optimized for E-Ink).
-![img_4.png](images/img_4.png)
-### Customizing the View (v2.0)
-Vaachak offers professional-grade typography controls at book level.
-1.  Tap the **Settings (Gear Icon)** in the top bar.
-2.  **Display Tab:**
-    * **Theme:** Switch between Light, Dark, or Sepia (E-Ink optimized).
-    * **Font:** Choose from specialized fonts like *OpenDyslexic*, *IA Writer*, or *Literata*.
-    * **Size:** Use the slider to adjust text size.
-3.  **Layout Tab:**
-    * **Publisher Styles:** Turn **OFF** to unlock advanced controls.
-    * **Spacing:** Adjust Line Height, Paragraph Gap, and Letter Spacing.
-    * **Margins:** customize Side, Top, and Bottom margins independently.
-4.  **Real-Time Preview:** Watch the sample text update instantly as you move sliders.
-5.  Tap **Save** to apply changes.
+See the [dedicated Gemini setup guide](GEMINI_SETUP.md) for eligibility, API keys, model selection, quotas, privacy and troubleshooting.
 
-![img_6.png](images/img_6.png)
-![img_8.png](images/img_8.png)![img_9.png](images/img_9.png)
+1. Open **External Providers → Google Gemini**. Obtain a suitable key from [Google AI Studio](https://aistudio.google.com/); provider billing, availability and quota rules apply.
+2. Enter it in **New credential (blank keeps saved value)** and choose **Save credential**. To change an existing key, use **Replace credential** and confirm. Choose **Save Changes** to make External/Gemini the active text provider if it is not already active.
+3. Choose **Refresh text model candidates**, then **Choose discovered model**, or enter a supported **Gemini text model ID**. Save it using **Save Gemini model** or **Save Changes**. Catalog discovery is not proof that a model can generate text on your account.
+4. Use **Test saved Gemini (uses quota)** after the key and selected model are saved and active. Resolve provider errors before using reader AI. Enable **Auto-Save Recaps** if wanted; save changes.
 
-### Table of Contents
-1. Tap the **Table of Contents(Hamburger icon)** in the top bar.
-2. Table of contents is displayed with chapter highlighted
-3. User can move to any chapter of book from Table of contents.
-![img_33.png](images/img_33.png)
-![img_34.png](images/img_34.png)
----
-### Search
-1. Tap the **Search(eyeglass icon)** in the top bar.
-2. User can search any word or sentence within the book.
-3. User can move to any page in search results.
-![img_35.png](images/img_35.png)
-![img_36.png](images/img_36.png)
----
-## 🤖 4. AI Features
+### Cloudflare Workers AI (images)
 
-### "The Story So Far" 
+1. On **External Providers**, scroll to **Cloudflare Workers AI**. Set **Cloudflare AI URL** to your working HTTPS image Worker endpoint, not a generic Cloudflare dashboard or AI catalog URL.
+2. Save the Worker-specific credential in its own credential panel. Use **Save Changes** for the endpoint. The app sends the credential as a Bearer token and expects a compatible image response.
+3. Tap **Test saved Cloudflare (uses quota)**. The test sends a fixed lighthouse prompt and reports whether a decodable image was returned; it does not send a book excerpt or display that test image.
+4. A separately deployed compatible Worker is required. [Reference Worker](../integrations/cloudflare-worker/README.md) is for operators, not a hosted service supplied with Vaachak. Do not overwrite a functioning deployment without reviewing its contract.
 
-1. Look for the **History** icon on top bar of book page.
-2.  Vaachak generates a spoiler-free quick 3-sentence recap of the plot leading up to this point and a brief 'Who's Who' of characters present in this specific scene.
-3.  **Save to Highlights:** Tap this button to keep the summary permanently in your notes.
-![img_11.png](images/img_11.png)
+### Internal — AI-G732 (private text gateway)
 
----
+This destination is present, but live acceptance was deferred for v2.0.0. It targets a private Tailscale-compatible HTTPS `/v1` text API, a model alias and a separate Vaachak credential. It is not a hosted public service and does not handle Visualize. Leave Gemini active unless you have a separately qualified gateway. The app does not silently fall back to another provider.
 
-### Contextual AI
-Select text (long-press) to reveal the AI menu:
-1.  **Explain:** Clarifies complex terms or archaic words.
-2.  **Investigate:** deep-dive into a character's history using knowledge from previous chapters.
-3.  **Visualize:** Generates a line-art illustration of the selected scene (requires Cloudflare setup).
+### Manage saved credentials
 
-![img_13.png](images/img_13.png)
-![img_14.png](images/img_14.png)
-![img_15.png](images/img_15.png)
-![img_16.png](images/img_16.png)
-![img_17.png](images/img_17.png)
----
+Blank credential fields retain saved values; stored plaintext is not filled back into the editor. **Saved** means present, not provider-verified. Replace/remove requires explicit confirmation; **Keep** cancels. Routine foreground use on an eligible unlocked secure device does not require an additional AI PIN. Lock/background/profile changes revoke request access, not stored credentials. If a status reports unavailable, unlock the device and return to the correct profile. If recovery is required, explicitly replace/remove and re-enter a working credential. Do not remove your secure device lock while relying on stored AI credentials. Old development-format credentials are not automatically migrated. See [Security](../SECURITY.md).
 
-## 🛡️ 5. Offline Mode
+## 6. AI while reading
 
-For a pure, distraction-free experience or to save battery:
-1.  **Settings (Gear Icon)** in the top-right corner of the Bookshelf
-2.  Toggle **Offline Mode** to **ON**.
-3.  **Result:** All AI buttons (Sparkle, Recap, Ask AI) will be hidden from the interface.
+- Long-press/select text for contextual **Explain**, **Who** (character identification), or **Visualize**. Visualize sends selected text to the configured Cloudflare endpoint and displays the generated illustration.
+- Use the reader recap/history control, confirm **Quick Recap**, then choose **Save to Highlights** on **The Story So Far**. A saved recap is tagged `recap`.
+- Use the library's recall/history controls for reminders based on saved highlights. Global recall uses eligible books with reading progress. Generated summaries can be inaccurate or reveal spoilers despite the prompt's intent.
+- In the reader, open **Highlights & Notes** to see saved highlights and recaps; tap an item to jump to its saved location. Bookmarks are separate. The in-book list does not have tag filter chips. The centralized Highlights screen in the Books library provides cross-book browsing/tag filtering and deletion.
 
-> **Pro Tip:** You can override this per-book inside the Reader Settings > Display Tab if you need AI for just one specific difficult text.
-![img_22.png](images/img_22.png)
-![img_23.png](images/img_23.png)
-![img_24.png](images/img_24.png)
----
+Selected excerpts, titles, highlights or current reading context can be transmitted to the provider when required by an AI action. Review your provider's policies; do not use confidential text if you do not want it transmitted. The diagnostic buttons send fixed synthetic prompts rather than book content. Offline Mode blocks network AI regardless of book-level preferences; it does not block local reading, imported audio or offline TTS.
 
-## 📂 6. Highlights & Notes
+## 7. Settings, sync and dictionaries
 
-1.  Tap the **Highlighter Icon** in the top bar of book page.
-2.  View all your saved highlights, including AI Recaps.
-3.  Tap any highlight to jump instantly to that page.
-4.  **Filter:** Use chips to filter by "General," "Characters," or "Recaps."
+The six Settings categories are **General**, **Library & Sync**, **Reading & TTS**, **Comics**, **Audiobooks**, and **AI & Providers**. Narrow windows use a category/detail navigation flow; wide windows may show both panes.
 
-![img_25.png](images/img_25.png)
-![img_26.png](images/img_26.png)
+- **Library & Sync → Manage Catalogs**: add personal OPDS sources. Use HTTPS and appropriate credentials. See [Calibre with Caddy and Tailscale](SELF_HOSTED_CALIBRE_WITH_CADDY.md).
+- **Library & Sync → Sync Configuration**: turn Offline Mode off, choose **Enable Sync Across Devices**, configure the production or self-hosted server, use **Test Connection**, then **Log In or Register** and **Sync Now**. Use a strong password; keep it safe because encryption depends on account credentials. Sync is for supported reading state, not a full-device backup. Do not assume media, provider credentials and all preferences sync.
+- **Reading & TTS → Dictionary Settings**: select **Built-in English Dictionary** for local definitions or **Custom Dictionary (StarDict)** and select a folder containing compatible `.ifo`, `.idx` and `.dict` files.
+- **General → App-wide Theme** and **Reading & TTS → Default Book Appearance**: configure device and book appearance. BOOX refresh settings are managed by the device; app layout adapts to window size and font scale.
 
----
-## 7. Dictionary
+## 8. Troubleshooting
 
-1. Tap **Settings (Gear Icon)** in the top-right corner of the Bookshelf
-2. Toggle Use External Directory to **ON** to use StarDict files
-3. **Result:** you will have option to select directory where StarDict files are stored.
+| Symptom | What to check |
+| --- | --- |
+| APK cannot update | Different signing certificate or version. Verify the download; back up required local data before removing an incompatible installation. |
+| AI actions unavailable | Offline Mode, active profile, secure unlocked device, saved credentials and selected text model. |
+| Gemini catalog works but inference fails | Save a supported model and run its inference test; check quota or billing (including 402/429). |
+| Cloudflare 400/404 | Confirm v2.0.0 is the final published build and check endpoint/request contract. Run its saved image test; try a short permitted excerpt. |
+| 401/403 | Check provider token/key and permissions; replace only if needed. |
+| Media missing/corrupt | Use comic relink or audio restore with matching originals; inspect audio local storage. Do not clear app data to troubleshoot. |
+| E-ink ghosting | Adjust Vaachak appearance and the device's refresh mode. |
 
-> **Note:** The app will validate your directory for compatible StarDict files immediately. 
-
-![img_27.png](images/img_27.png)
-![img_28.png](images/img_28.png)
-![img_29.png](images/img_29.png)
-![img_30.png](images/img_30.png)
-![img_31.png](images/img_31.png)
-![img_32.png](images/img_32.png)
-
-## 8. All Highlights (Centralized highlights from all books)
-
-1. Tap **"Highlights"** in the bottom bar of Bookshelf
-2. All Hightlights from various books are displayed.
-3. Highlights are arranged by book and highlight tags.
-4. Highlights can be filter by tag.
-5. User can click on highlight to jump to page where highlight is located in the book
-6. User can delete highlights if needed.
-
-![img_37.png](images/img_37.png)
-![img_38.png](images/img_38.png)
-![img_39.png](images/img_39.png)
+For application issues, share the app version, device/Android version, steps and nonsecret error messages. Never include API keys, passwords, personal endpoints or private reading content. For vulnerabilities follow the [security policy](../SECURITY.md).

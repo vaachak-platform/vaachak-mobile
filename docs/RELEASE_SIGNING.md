@@ -1,86 +1,28 @@
-# Local-only APK signing and manual GitHub Releases
+# Local production signing and manual GitHub Releases
 
-**Policy:** All production signing takes place on the maintainer's local computer. GitHub Actions has no production signing key or signing password, does not sign a production release APK, and does not create or populate a GitHub Release. The release APK and SHA-256 checksum are uploaded manually by the maintainer. CI may still build normal **debug** APKs for tests (Android supplies a disposable debug certificate); these are not production releases.
+Current production identity (v2.0.0 and later): package `org.vaachak.reader.leisure`, registered RSA 3072-bit signing certificate SHA-256 `9b2047390e5aa77537b8e8875cdfd3c2c72d0a0715e172a7f77457fc4300f292`. Version 2.0.0 / code 3 was published from `97d604c6ff7cfc56936993af7130a297d89df1b9`. See [release record](product/D91_RELEASE_V2_0_0.md).
 
-## 1. Retire the old GitHub signing workflow FIRST
+The signing identity was adopted for v2.0.0; old installations with different certificates cannot update in place. For future releases retain this registered key and package ID. Do not compare future builds against the obsolete pre-v2.0.0 certificate.
 
-Remove `.github/workflows/release.yml` in the same PR as this documentation change, and merge that PR to `main` **before pushing any new `v*` tag**. The existing workflow decodes `secrets.KEYSTORE_BASE64`, reads `VAACHAK_KEYSTORE_PASSWORD`, `VAACHAK_KEY_ALIAS` and `VAACHAK_KEY_PASSWORD` from GitHub Secrets, builds a signed APK, and auto-publishes a release. None of these steps is needed under the new policy. Do not replace the workflow with one that silently signs or uploads an unsigned APK.
+## Local build
 
-After the removal reaches `main`, delete the four unused signing secrets from repository **Settings → Secrets and variables → Actions**; also check environment or organization scopes if configured. Delete only the app-signing secrets, not `GITHUB_TOKEN` or other CI/analysis secrets. GitHub Secrets cannot be read back to validate their contents; confirm deletion using the GitHub UI. Removing them does not revoke any already exposed signing key. If compromise is suspected, follow an explicit key-rotation incident plan rather than changing certificates without migration planning.
-
-## 2. Keep the existing production key safe
-
-**For updates to already installed production Vaachak APKs, keep using the same existing signing key and certificate.** A new keystore with a different certificate will usually cause Android's package manager to reject an in-place update, even with the same package name. Back up the keystore offline in at least two protected locations. Never upload the keystore or its passwords to the repository, GitHub Secrets, releases, cloud build artifacts or support tickets.
-
-The current Android application ID in `leisure/build.gradle.kts` is `org.vaachak.reader.leisure`; the debug variant has an additional `.debug` suffix and is not a production update. Increment release `versionCode` before shipping a new version, and verify the intended `versionName`.
-
-## 3. Configure local Gradle signing (recommended)
-
-The existing `:leisure` Gradle configuration accepts both JKS and PKCS#12 keystores. Put the key outside the repository and use an **absolute path**. In your private `~/.gradle/gradle.properties`, configure:
-
-```properties
-VAACHAK_KEYSTORE_FILE=/Users/YOUR_USER/private-signing/vaachak-release.jks
-VAACHAK_KEYSTORE_PASSWORD=<your-private-keystore-password>
-VAACHAK_KEY_ALIAS=<existing-production-key-alias>
-VAACHAK_KEY_PASSWORD=<your-private-key-password>
-```
-
-These are placeholders, not real values. Change file permissions: `chmod 600 ~/.gradle/gradle.properties`. Do not commit the properties file or paste its contents into CI logs.
-
-**Alternative local option:** use the same property names via local environment variables prefixed with `ORG_GRADLE_PROJECT_` (for example `ORG_GRADLE_PROJECT_VAACHAK_KEYSTORE_FILE`), populated by a local secret manager or interactive shell prompt. Do not pass passwords as command-line `-P...` arguments or commit them into shell scripts; command-line arguments can appear in process listings and history.
-
-Existing support for both approaches is in `leisure/build.gradle.kts`; no application source changes are required to change signing ownership.
-
-## 4. Build and inspect the release on the maintainer's Mac
-
-From the reviewed release commit (not an unreviewed feature branch), run:
+The repository already has the interactive wrapper. From a clean, reviewed release source revision with the intended version and green CI:
 
 ```bash
-./gradlew :leisure:assembleRelease --no-daemon
+bash tools/release/build-interactive-release.sh
 ```
 
-The signed output is in `leisure/build/outputs/apk/release/` and is named `LeisureVaachak-v<version>-release.apk`. Replace `<version>` with the actual output version; do not upload a debug APK. Confirm the output exists and has the expected release version.
+Enter the existing registered keystore path (JKS or PKCS#12), its alias and passwords in the hidden prompts. Do not use the example/default path unless it identifies the correct key. No new keystore is needed. Keep protected offline backups. Do not commit or upload keys/passwords, put passwords in command-line arguments, or re-sign the output. See [interactive signing](../tools/release/INTERACTIVE_SIGNING.md).
 
-Locate `apksigner` in the Android SDK Build Tools (commonly under `~/Library/Android/sdk/build-tools/<installed-version>/apksigner`), then run:
+The wrapper builds `:leisure:assembleRelease` using the existing configuration. Production is minified and not debuggable. Verify the actual artifact in `leisure/build/outputs/apk/release/`; use `output-metadata.json` to locate the intended APK if necessary.
 
-```bash
-/path/to/android-sdk/build-tools/VERSION/apksigner verify --verbose --print-certs \
-  leisure/build/outputs/apk/release/LeisureVaachak-vVERSION-release.apk
-```
+## Verify and publish
 
-Check **Verified**, signing scheme support and the **Signer certificate SHA-256 digest**. Compare that digest against the last known-good production release APK (or a trusted published fingerprint). The digest is of the *certificate*, not the APK file; both are relevant but different checks. Confirm the APK's application ID and version, test an in-place upgrade on a representative device with existing data, and smoke-test EPUB/TTS, settings, offline behavior, comics/audio if available, and private-Gateway behavior where applicable. Do not publish if the certificate changed unexpectedly or the upgrade fails.
+1. Verify the exact APK using Android SDK Build Tools: `apksigner verify --verbose --print-certs <apk>`; match the registered fingerprint above. Inspect package, version and non-debuggable metadata using `aapt dump badging <apk>`.
+2. Smoke-test the signed production APK (not only debug), including any changed network/serialization paths. For future same-certificate updates use `adb install -r`; preserve reading data. The v2.0.0 signature transition was an explicit exception, not a recurring fresh-install requirement.
+3. Create and check `SHA256SUMS.txt` beside the intended APK: `shasum -a 256 <apk> > SHA256SUMS.txt` and `shasum -a 256 -c SHA256SUMS.txt`.
+4. Create a GitHub release draft with the intended version tag, verified source commit, APK and checksum. Include actual acceptance results and limitations. Review and publish manually; verify uploaded asset digest and tag target.
 
-Generate a checksum file from the actual APK directory after checking that it contains only the intended release APK(s):
+## CI policy
 
-```bash
-cd leisure/build/outputs/apk/release
-shasum -a 256 LeisureVaachak-vVERSION-release.apk > SHA256SUMS.txt
-shasum -a 256 -c SHA256SUMS.txt
-```
-
-Use the actual filename in place of the illustration. Never publish passwords or a keystore to verify checksums.
-
-## 5. Upload signed APK manually
-
-1. Ensure the source commit to release has passing required checks on `main`, and the locally built APK uses that commit.
-2. Open [GitHub Releases](https://github.com/vaachak-platform/vaachak-mobile/releases), select **Draft a new release**, and create/select the intended `v*` tag and target commit.
-3. Attach the locally signed release APK and `SHA256SUMS.txt`. Include release notes, test/device coverage, version and upgrade notes.
-4. Review the draft assets and certificate/checksum evidence; **publish manually**. Do not distribute a draft or unsigned APK as the official release.
-
-GitHub release drafts and assets can also be managed through `gh` on your own computer if you prefer, but never pass signing keys to `gh` or GitHub Actions.
-
-## CI responsibility after this change
-
-Retain Android, lint, SonarCloud, CodeQL, MobSF and instrumented tests. The release job and tag-triggered auto-publisher are removed. CI-generated debug builds may have Android's ordinary debug signing for installation/testing, but **no production app-signing key is present in CI** and **no CI workflow signs or publishes official release APKs**.
-
-## Manual release checklist
-
-- [ ] Release commit reviewed and green; correct `versionCode` and `versionName`
-- [ ] Existing production keystore securely available locally; certificate matches previous releases
-- [ ] Release APK built locally with non-debuggable release variant
-- [ ] APK signature verified using `apksigner`; upgrade tested without data loss
-- [ ] Relevant Samsung/BOOX and offline/provider smoke tests run or limitations documented
-- [ ] SHA256SUMS.txt generated and verified
-- [ ] GitHub Release created as draft and signed APK uploaded manually
-- [ ] Tag, source commit, release notes and assets reviewed before publishing
-- [ ] Historical GitHub Actions signing secrets deleted **after** retired workflow is merged
+The old automatic production signing/release workflow was removed. GitHub Actions continues to run Android, lint/static analysis, SonarCloud, CodeQL and MobSF; no production signing secret belongs in CI. Check repository/organization/environment settings for retired app-signing secrets and delete only obsolete signing credentials if still present. Do not remove required CI tokens or change quality thresholds. The project does not claim that historical secrets have been independently inspected or deleted.

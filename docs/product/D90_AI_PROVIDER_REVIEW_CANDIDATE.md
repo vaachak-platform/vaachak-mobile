@@ -1,5 +1,7 @@
 # D90 — AI provider compatibility and credential lifecycle (review candidate)
 
+> **v2.0.0 status:** Historical candidate, superseded by the shipped [D91 release record](D91_RELEASE_V2_0_0.md). The remaining-work list below is not a current release blocker. Development-version AI migrations and live Internal AI-G732 acceptance were explicitly deferred; routine AI credential management has no additional native prompt.
+
 **Status: incomplete implementation; not approved for merge or production APK.** Baseline: `9611076d402e5220b7c9e1db96816465190ed814` (D89). One feature branch, eventual one implementation PR and one consolidated acceptance gate.
 
 ## Verified owner evidence (prior deployment, not this candidate)

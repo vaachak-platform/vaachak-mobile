@@ -1,5 +1,7 @@
 # D89 unified media completion and recovery candidate
 
+> **v2.0.0 status:** Historical implementation candidate. The media recovery work shipped in v2.0.0; see the [release record](D91_RELEASE_V2_0_0.md) and [current user guide](../USER_GUIDE.md). Preserve the earlier evidence and open cases as recorded; do not treat them as the final gate.
+
 Pinned baseline `ed9acc0601e27b309ff3528c8e875851b04b7f22` (PR 93). One feature PR; combined G2 gate. This file is not merge authorization or canonical acceptance evidence.
 
 ## Implemented scope

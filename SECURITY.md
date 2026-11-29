@@ -1,54 +1,26 @@
-# 🛡️ Security Policy & Architecture
+# Security policy — Vaachak v2.0.0
 
-This document outlines the security model, vulnerability reporting process, and automated testing standards for the Vaachak Mobile project.
+## Scope and data boundaries
 
-## 🔒 Security Architecture (Zero-Knowledge)
+Vaachak is designed for local reading with optional encrypted reading-state sync and user-configured external AI. Client-side sync encryption is not a promise that all local files or all network traffic are end-to-end encrypted against the destination. AI providers receive the request content and the credential required for authentication; their processing, retention and billing policies apply. Use Offline Mode to block network AI and sync. Use only trusted OPDS, sync and AI endpoints and retain normal TLS validation.
 
-Vaachak is engineered with a **Zero-Knowledge** architecture. This means that your data is encrypted on your device before it ever reaches our servers, and we do not hold the keys to decrypt it.
+## Credential storage
 
-### 1. Cryptographic Implementation (OWASP M1)
-To prevent cryptographic failures, Vaachak uses industry-standard authenticated encryption:
-* **Algorithm:** `AES-256-GCM` (Galois/Counter Mode) for confidentiality and integrity.
-* **Key Derivation:** `PBKDF2WithHmacSHA256` with **65,536 iterations**.
-* **Salt:** Deterministic salts derived from the user's unique username to prevent rainbow table attacks.
-* **IV Management:** A cryptographically secure 12-byte Initialization Vector (IV) is generated for every single data sync operation.
+- Gemini, Cloudflare and private text gateway credentials use separate provider/vault-bound VAI3 AES-GCM encrypted envelopes in app-private no-backup storage, with Android Keystore keys and randomized IVs. Stored plaintext is not displayed in the editor. Replace/remove are explicit confirmed operations.
+- The app requires an eligible unlocked secure device and foreground/profile access for AI operations. Background, lock and profile transitions invalidate in-flight access; already transmitted data cannot be recalled.
+- The AI-only key intentionally sets `setUserAuthenticationRequired(false)` and `setUnlockedDeviceRequired(true)`. This allows routine foreground AI without another PIN; it is not equivalent to cryptographically enforced recent authentication. An attacker controlling the app process or OS may be able to use keys or capture plaintext. Keystore hardware backing and locked-state enforcement vary by Android version/device; do not claim identical protection on every device. Existing reader-profile PINs remain separate from OS Keystore protection.
+- The owner accepted this specific residual risk during PR #96. Obsolete development-format AI credentials require explicit recovery or re-entry; no plaintext fallback is intended. Sync and OPDS credential policies remain independent. Local Room metadata and highlights are app-private, not claimed encrypted at rest by this design.
 
-### 2. Secure Storage (OWASP M2)
-* **API Keys:** Sensitive keys (Gemini, Cloudflare) are stored using **Jetpack DataStore** with encryption enabled, rather than insecure `SharedPreferences`.
-* **Local Database:** Book metadata and highlights are stored in a private **Room (SQLite)** database accessible only by the application.
+## Media, diagnostics and distribution
 
-### 3. Supply Chain Security (OWASP M2)
-* We utilize **GitHub Dependabot** to monitor the Gradle Version Catalog (`libs.versions.toml`) for known vulnerabilities in third-party libraries like Readium, Ktor, and Timber.
-* Automated **CodeQL** scanning runs on every push to detect semantic security flaws in the Kotlin and TypeScript codebases.
+Local media imports are bounded and validated; original-file restoration verifies matching content. Interrupted cleanup may leave private residual files; no forensic erasure guarantee. Provider responses are bounded and error messages redacted; do not publish tokens, personal endpoint URLs or reader content in logs, screenshots or issue reports.
 
-## 🧪 Security Testing & Quality Gates
+Production APKs are signed only on the maintainer's local machine. The v2.0.0 signing identity and checksum are documented in the [installation guide](docs/INSTALL_INSTRUCTIONS.md) and [release record](docs/product/D91_RELEASE_V2_0_0.md). Earlier incompatible signing certificates require a fresh install. No production signing secrets are supplied to CI.
 
-The Vaachak CI/CD pipeline enforces several security-focused quality gates before any code is merged into `main`:
+## Security qualification
 
-### Automated Analysis
-* **Static Analysis:** [Detekt](https://detekt.dev/) is used to identify code smells and potential security misconfigurations.
-* **Memory Leak Detection:** [LeakCanary](https://square.github.io/leakcanary/) is integrated into debug builds to ensure sensitive data does not linger in memory and to prevent Denial of Service (DoS) via resource exhaustion.
-* **Dependency Auditing:** Automated scans for the **OWASP Top 10 Mobile** risks are performed during the build process using `mobsfscan`.
+Existing Android, lint/static analysis, SonarCloud, CodeQL and MobSF checks remain in place. CI success does not prove the absence of vulnerabilities or all hardware-specific behavior. The release's tested scope and deferred work are in the [release record](docs/product/D91_RELEASE_V2_0_0.md). Historical migration designs and tests are retained as history, not current instructions.
 
-### Local Verification
-To run a local security audit, ensure you have the environment configured and execute:
-```bash
-./gradlew detekt       # Runs static analysis
-./gradlew test         # Runs unit tests for cryptographic logic
-```
+## Report a vulnerability privately
 
-## 🐛 Reporting a Vulnerability
-
-If you discover a security vulnerability within this project, please do not open a public issue. Instead, follow these steps:
-
-1. **Email:** Send a detailed report to [piyush.daiya@example.com] (Update with your actual email).
-2. **Details:** Include a description of the vulnerability, steps to reproduce, and any potential impact.
-3. **Response:** We aim to acknowledge receipt of your report within 48 hours and provide a timeline for a fix.
-
-## 🚫 Out of Scope
-* Attacks requiring physical access to an unlocked device.
-* Issues related to the security of the user's chosen Sync Server provider (unless using the default Vaachak Sync Server).
-* Vulnerabilities in the underlying Android OS.
-
----
-*Last Updated: March 2026*
+Use the repository's [Security advisories page](https://github.com/vaachak-platform/vaachak-mobile/security/advisories) to report privately if private vulnerability reporting is enabled. If unavailable, contact a maintainer privately via a verified channel before sharing sensitive details; do not open a public issue containing exploit details or secrets. Include affected version, impact, minimal reproduction and redacted evidence. No response-time SLA is promised here. Maintainer: enable private vulnerability reporting or provide a verified contact channel if not already configured.
