@@ -87,6 +87,7 @@ import org.vaachak.reader.core.domain.model.ThemeMode
 import org.vaachak.reader.leisure.navigation.Screen
 import org.vaachak.reader.leisure.ui.audio.AudioPlayback
 import org.vaachak.reader.leisure.ui.audio.AudioShelfScreen
+import org.vaachak.reader.leisure.ui.audio.AudioReaderScreen
 import org.vaachak.reader.leisure.ui.comics.ComicReaderScreen
 import org.vaachak.reader.leisure.ui.comics.ComicShelfScreen
 import org.vaachak.reader.leisure.ui.bookshelf.BookshelfScreen
@@ -97,7 +98,7 @@ import org.vaachak.reader.leisure.ui.catalog.CatalogManagerScreen
 import org.vaachak.reader.leisure.ui.highlights.AllHighlightsScreen
 import org.vaachak.reader.leisure.ui.login.LoginScreen
 import org.vaachak.reader.leisure.ui.reader.ReaderScreen
-import org.vaachak.reader.leisure.ui.settings.AiConfigScreen
+import org.vaachak.reader.leisure.ui.settings.aiProviderDestinations
 import org.vaachak.reader.leisure.ui.settings.AppAppearanceScreen
 import org.vaachak.reader.leisure.ui.settings.DefaultAppearanceScreen
 import org.vaachak.reader.leisure.ui.settings.DictionarySettingsScreen
@@ -119,6 +120,34 @@ import java.util.zip.ZipFile
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
+    @javax.inject.Inject
+    lateinit var aiCredentialRuntime: org.vaachak.reader.core.data.repository.AiCredentialRuntime
+
+    override fun onResume() {
+        super.onResume()
+        aiCredentialRuntime.hostResumed(this)
+    }
+
+    override fun onPause() {
+        aiCredentialRuntime.hostPaused(this)
+        super.onPause()
+    }
+
+    override fun onStop() {
+        aiCredentialRuntime.hostStopped(this)
+        super.onStop()
+    }
+
+    override fun onUserLeaveHint() {
+        aiCredentialRuntime.hostUserLeft(this)
+        super.onUserLeaveHint()
+    }
+
+    override fun onDestroy() {
+        aiCredentialRuntime.hostDestroyed(this)
+        super.onDestroy()
+    }
+
 
     // OPTIMIZATION: Ultra-lightweight ViewModel for routing and theme
     private val rootViewModel: RootViewModel by viewModels()
@@ -314,13 +343,22 @@ class MainActivity : AppCompatActivity() {
                                     )
                                 }
 
+                                // Audiobooks use a full-screen destination, just like Comics.
+                                composable(
+                                    route = "audio_reader/{audioId}",
+                                    arguments = listOf(navArgument("audioId") { type = NavType.StringType })
+                                ) { entry ->
+                                    AudioReaderScreen(vaultId = activeVaultId,
+                                        bookId = entry.arguments?.getString("audioId").orEmpty(),
+                                        onBack = { navController.popBackStack() })
+                                }
                                 composable(Screen.Highlights.route) { AllHighlightsScreen(onBack = { navController.popBackStack() }, onHighlightClick = { bookId, locator -> navController.navigate(Screen.Reader.createRoute(bookId, locator)) }) }
                                 composable(Screen.CatalogBrowser.route) { CatalogBrowserScreen(onBack = { navController.popBackStack() }, onReadBook = { uri -> val book = bookshelfViewModel.uiState.value.findBookByUri(uri); if (book != null) { navController.popBackStack(Screen.Library.route, false); navController.navigate(Screen.Reader.createRoute(book.bookHash)) } }, onGoToBookshelf = { navController.popBackStack(Screen.Library.route, false) }) }
                                 composable(Screen.Settings.route) { SettingsScreen(navController = navController) }
                                 composable(Screen.Login.route) { LoginScreen(navController = navController) }
                                 composable(Screen.ReaderProfiles.route) { ReaderProfilesScreen(navController = navController) }
                                 composable(Screen.CatalogManage.route) { CatalogManagerScreen(onBack = { navController.popBackStack() }) }
-                                composable(Screen.AiConfig.route) { AiConfigScreen(onBack = { navController.popBackStack() }) }
+                                aiProviderDestinations(navController)
                                 composable(Screen.SyncSettings.route) { SyncSettingsScreen(navController = navController) }
                                 composable(Screen.Appearance.route) { DefaultAppearanceScreen(onBack = { navController.popBackStack() }) }
                                 composable(Screen.TTS.route) { TtsSettingsScreen(onBack = { navController.popBackStack() }) }
@@ -598,7 +636,9 @@ fun MainAppScreen(
                     isEink = isEink,
                     onOpenComic = onComicClick
                 )
-                2 -> AudioShelfScreen(vaultId = activeVaultId)
+                2 -> AudioShelfScreen(vaultId = activeVaultId, onOpenAudio = { audioId ->
+                    navController.navigate("audio_reader/${Uri.encode(audioId)}")
+                })
                 3 -> SettingsScreen(navController = navController)
             }
         }

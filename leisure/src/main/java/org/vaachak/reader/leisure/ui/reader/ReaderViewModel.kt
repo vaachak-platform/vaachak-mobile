@@ -198,7 +198,7 @@ class ReaderViewModel @Inject constructor(
     }.stateIn(viewModelScope, AppCoroutineConfig.lazily, emptyList())
 
     val bookmarksList: StateFlow<List<HighlightEntity>> = allBookItems
-        .map { list -> list.filter { it.tag != "BOOKMARK" && it.tag != "recap" } }
+        .map { list -> list.filter { it.tag != "BOOKMARK" } }
         .stateIn(viewModelScope, AppCoroutineConfig.lazily, emptyList())
 
     val savedBookmarks: StateFlow<List<HighlightEntity>> = allBookItems

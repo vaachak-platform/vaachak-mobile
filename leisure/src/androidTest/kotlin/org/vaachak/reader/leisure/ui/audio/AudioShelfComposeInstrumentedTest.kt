@@ -42,10 +42,11 @@ class AudioShelfComposeInstrumentedTest {
             listOf(started, finished)
         }
         try {
-            compose.setContent { MaterialTheme { AudioShelfScreen(vault) } }
-            compose.waitUntil(15000L) { compose.onAllNodesWithTag("audio_continue_heading").fetchSemanticsNodes().isNotEmpty() }
+            compose.setContent { MaterialTheme { AudioShelfScreen(vault, onOpenAudio = {}) } }
+            compose.waitUntil(15000L) { compose.onAllNodesWithTag("audio_shelf").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("audio_recent").performClick()
             compose.onNodeWithTag("audio_continue_heading").assertExists()
-            compose.onNodeWithTag("audio_shelf").performScrollToIndex(1)
+            compose.onNodeWithTag("audio_shelf").performScrollToIndex(0)
             compose.onNodeWithText("Continue listening").assertExists()
             compose.onNodeWithTag("audio_continue_continue_${books[0].id}").assertExists()
             compose.onNodeWithTag("audio_continue_continue_${books[1].id}").assertDoesNotExist()
@@ -68,18 +69,18 @@ class AudioShelfComposeInstrumentedTest {
             compose.setContent {
                 androidx.compose.runtime.CompositionLocalProvider(
                     androidx.activity.compose.LocalActivityResultRegistryOwner provides picker
-                ) { MaterialTheme { AudioShelfScreen(vault) } }
+                ) { MaterialTheme { AudioShelfScreen(vault, onOpenAudio = {}) } }
             }
-            compose.waitUntil(15_000) {
-                compose.onAllNodesWithText("Check local storage").fetchSemanticsNodes().isNotEmpty()
-            }
+            compose.waitUntil(15_000) { compose.onAllNodesWithTag("audio_shelf").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("audio_shelf_more").performClick()
             compose.onNodeWithText("Check local storage").performClick()
             compose.waitUntil(15_000) {
                 compose.onAllNodesWithText("1 audiobook(s) with missing media; 0 unreferenced or staging folder(s). No files deleted.")
                     .fetchSemanticsNodes().isNotEmpty()
             }
             fun restore() {
-                compose.onNodeWithTag("audio_shelf").performScrollToIndex(3)
+                compose.onNodeWithTag("audio_shelf").performScrollToIndex(0)
+                compose.onNodeWithTag("audio_menu_${book.id}").performClick()
                 compose.onNodeWithTag("audio_restore_${book.id}").performClick()
                 compose.onNodeWithText("Restore original audio").assertExists()
             }

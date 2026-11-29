@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -27,6 +28,7 @@ import org.vaachak.reader.core.data.repository.ReadiumManager
 import org.vaachak.reader.core.data.repository.SettingsRepository
 import org.vaachak.reader.core.data.repository.SyncRepository
 import org.vaachak.reader.core.data.repository.VaultRepository
+import org.vaachak.reader.core.domain.model.HighlightEntity
 import org.vaachak.reader.core.domain.model.ReaderPreferences
 import org.vaachak.reader.core.domain.model.TtsSettings
 import org.vaachak.reader.leisure.testutil.MainDispatcherRule
@@ -94,6 +96,27 @@ class ReaderViewModelTest {
     fun tearDown() {
         viewModel.viewModelScope.cancel()
         AppCoroutineConfig.reset()
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    @Test
+    fun `reader highlights include saved recaps but not bookmarks`() = runTest(testDispatcher) {
+        val profile = "profile_piyush"
+        val book = "recap-fixture-book"
+        fun item(id: String, tag: String?) = HighlightEntity(
+            id = id, bookHashId = book, profileId = profile,
+            locatorJson = "{}", text = id, color = 0, tag = tag
+        )
+        val recap = item("recap-fixture", "recap")
+        val highlight = item("highlight-fixture", null)
+        val bookmark = item("bookmark-fixture", "BOOKMARK")
+        every { highlightDao.getHighlightsForBook(book, profile) } returns flowOf(listOf(recap, highlight, bookmark))
+        val field = ReaderViewModel::class.java.getDeclaredField("_currentBookHash")
+        field.isAccessible = true
+        (field.get(viewModel) as MutableStateFlow<String?>).value = book
+        advanceUntilIdle()
+        assertEquals(listOf(recap, highlight), viewModel.bookmarksList.value)
+        assertEquals(listOf(bookmark), viewModel.savedBookmarks.value)
     }
 
     @Suppress("UNCHECKED_CAST")
