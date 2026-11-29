@@ -1,5 +1,7 @@
 # Proposed GitHub issue reconciliation for the Leisure roadmap
 
+> **v2.0.0 status:** Historical backlog proposal, not a current task list. See the [current roadmap](../../ROADMAP.md) and [v2.0.0 release record](D91_RELEASE_V2_0_0.md) before creating issues; comics/audio and direct AI features have shipped.
+
 **Status:** Proposed workstream groupings only; not GitHub issues, not implementation completion evidence. Check the current repository's branches, PRs and issues before creating new items. The authoritative priorities are in [`../../ROADMAP.md`](../../ROADMAP.md), and acceptance status lives only in [`ACCEPTANCE_MATRIX.csv`](ACCEPTANCE_MATRIX.csv).
 
 | Proposed issue title (search existing first) | Priority | Acceptance IDs | Dependency / notes |

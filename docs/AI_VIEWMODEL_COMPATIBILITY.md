@@ -1,5 +1,7 @@
 # Vaachak AI Settings ViewModel compatibility
 
+> **v2.0.0 status:** Historical branch repair. Current credential handling and provider settings differ; see [Security](../SECURITY.md) and [User Guide](USER_GUIDE.md). Do not apply old source ZIPs.
+
 This fix targets the source/API drift seen when compiling the `feature/ereader-adaptive-settings` branch on November 22, 2026. The `:core` module compiled, but `AiConfigScreen` called an expanded `saveAiConfig(...)` and `clearPrivateGatewayToken()` that were missing in the ViewModel from the adaptive Settings ZIP.
 
 ## Changes

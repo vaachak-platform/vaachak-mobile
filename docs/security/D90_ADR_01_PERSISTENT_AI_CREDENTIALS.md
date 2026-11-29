@@ -1,5 +1,7 @@
 ## R2 supersession — first production installation
 
+> **v2.0.0 status:** Historical ADR and candidate evidence. Final VAI3 implementation uses the AI-only unlocked-device key without recent user-authentication enforcement; routine management uses profile access and explicit confirmations, not a separate native prompt. Development-version migration was excluded. The owner accepted the specific residual risk; see [current Security](../../SECURITY.md) and [D91 release record](../product/D91_RELEASE_V2_0_0.md). Historical proposals below are not current requirements.
+
 Owner decision: no upgrade support from development-only AI credential formats is required for the first production release. The native migration prompt, migration operation and related tests are removed. VAI3 remains the only AI credential format used for requests. Obsolete AI credentials are never read for inference or migrated automatically; explicit replacement/removal can clean the exact obsolete slot. Existing sync/OPDS storage and security controls remain unchanged. Persistent key policy review and final fresh-install acceptance are still required. Earlier migration-specific sections below are historical and superseded by this decision.
 
 # D90-ADR-01 — Persistent AI Credentials with Authenticated Management

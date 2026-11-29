@@ -1,47 +1,41 @@
-# 📲 Installation Instructions
+# Install Vaachak v2.0.0
 
-Since Vaachak is an open-source, privacy-first application, it is distributed directly via GitHub rather than the Google Play Store.
+Android 11 (API 30) or newer. Vaachak is distributed as a locally signed APK through GitHub Releases, not Google Play.
 
-👉 **[Download the latest Vaachak Release APK here](https://github.com/vaachak-platform/vaachak-mobile/releases/)**
+[Release page](https://github.com/vaachak-platform/vaachak-mobile/releases/tag/v2.0.0) · [Production APK](https://github.com/vaachak-platform/vaachak-mobile/releases/download/v2.0.0/LeisureVaachak-v2.0.0-release.apk) · [SHA256SUMS.txt](https://github.com/vaachak-platform/vaachak-mobile/releases/download/v2.0.0/SHA256SUMS.txt)
 
----
+- Package: `org.vaachak.reader.leisure`
+- Version: `2.0.0` / versionCode `3`
+- Published APK SHA-256: `82d4335e304d93970fee06bd8e0f8ba7e34927f1467fbad6afa59e049de7dd20`
+- Registered signing certificate SHA-256: `9b2047390e5aa77537b8e8875cdfd3c2c72d0a0715e172a7f77457fc4300f292`
 
-## ⚠️ Prerequisites
-1. **Enable Unknown Sources:** On your Android/E-Ink device, you must allow installation from "Unknown Sources" (usually found in Settings > Security or by prompting your file manager).
-2. **Uninstall Old Debug Versions:** If you previously installed a "Debug" version built locally via Android Studio, you **must uninstall it** before installing the official "Release" APK. They use different signing certificates.
+## Before upgrading
 
----
+v2.0.0 adopts a registered signing certificate. An older production APK signed with a different certificate cannot normally be updated in place. Before uninstalling, preserve any needed reading data, original files, and provider credentials in a safe place. App-private media, profiles and local reading state can be lost by uninstalling. Sync is not a complete backup. Development-version credential migration is not supported.
 
-## Method 1: Direct Install (Recommended)
+Debug builds use the separate package `org.vaachak.reader.leisure.debug`; they may coexist with production and do not need to be uninstalled just to install production.
 
-1. **Download** the `Vaachak-release.apk` file directly onto your device.
-2. Open your device's **File Manager** and navigate to your `Downloads` folder.
-3. Tap the APK file.
-4. If prompted with *"For your security, your phone is not allowed to install unknown apps..."*:
-    * Tap **Settings**.
-    * Toggle **Allow from this source**.
-    * Press back and tap **Install**.
+## Verify the download
 
----
+Download the APK and checksum file to the same folder. On macOS:
 
-## Method 2: ADB Sideload (For Developers)
+```bash
+shasum -a 256 -c SHA256SUMS.txt
+```
 
-If you prefer using the command line and have [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools) installed:
+On Linux: `sha256sum -c SHA256SUMS.txt`. On Windows PowerShell: `Get-FileHash .\LeisureVaachak-v2.0.0-release.apk -Algorithm SHA256`; compare against the published value. With Android SDK Build Tools, run `apksigner verify --verbose --print-certs LeisureVaachak-v2.0.0-release.apk` and check the certificate fingerprint above. The released APK verifies using signature scheme v2.
 
-1. Connect your device via USB and ensure **USB Debugging** is enabled in Developer Options.
-2. Open your terminal and navigate to the downloaded APK:
-   ```bash
-   cd path/to/downloads
-   ```
-3. Run the install command:
-   ```bash
-   adb install Vaachak-release.apk
-   ```
-   *(To upgrade an existing installation while retaining data, use `adb install -r Vaachak-release.apk`)*
+## Install
 
----
+Open the verified APK in your device file manager. If Android asks, allow installation from that specific source, install, and optionally revoke that source's installation permission afterward. Do not bypass unexplained security warnings; confirm origin and signature first.
 
-## ❓ Troubleshooting
+Alternatively, install using [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools) and USB debugging:
 
-* **"App not installed" Error:** You likely have a signature conflict. Long-press your existing Vaachak app, tap **Uninstall**, and try the installation again.
-* **"Blocked by Play Protect":** Google Play Protect frequently flags open-source apps not hosted on the Play Store. Tap **More Details** -> **Install Anyway**.
+```bash
+adb devices -l
+adb install -r LeisureVaachak-v2.0.0-release.apk
+```
+
+If multiple devices are attached, use `adb -s DEVICE_SERIAL install -r ...`. In-place installation retains app data only when package identity, signature and version requirements are satisfied. A signature mismatch is not repaired by repeated install attempts or re-signing the downloaded APK.
+
+Continue with the [user guide](USER_GUIDE.md). Report unexpected installation problems with the nonsecret error text and device model.

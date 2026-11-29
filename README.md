@@ -10,268 +10,68 @@
 [![Platform: Android](https://img.shields.io/badge/Platform-Android_11+-green.svg)]()
 [![Target: E-Ink](https://img.shields.io/badge/Optimized_for-E--Ink-black.svg)]()
 
+Privacy-aware, offline-first Android leisure reader for phones, tablets and e-ink devices. Vaachak keeps leisure reading separate from study and work.
 
-Privacy-first Android reading app for distraction-free leisure reading, designed for phones, tablets, and e-ink devices.
+**Current production release: [v2.0.0](https://github.com/vaachak-platform/vaachak-mobile/releases/tag/v2.0.0)** — Android 11 (API 30) or newer.
 
-Leisure Vaachak is part of the **Vaachak Platform**, a reading ecosystem built on a simple product principle:
+[Download APK](https://github.com/vaachak-platform/vaachak-mobile/releases/download/v2.0.0/LeisureVaachak-v2.0.0-release.apk) · [Installation and checksum verification](docs/INSTALL_INSTRUCTIONS.md) · [User guide](docs/USER_GUIDE.md) · [Screenshots](docs/images/v2.0.0/README.md)
 
-> **Leisure reading and study/work reading should not compete inside the same experience.**
+## Available in v2.0.0
 
-Most reading apps mix books, productivity, notifications, research, and work-like flows into one interface. Leisure Vaachak takes a different approach by focusing on calm, immersive reading with offline-first behavior, privacy-aware sync, and hardware-aware UX for e-ink-friendly devices.
+| Area | Features |
+| --- | --- |
+| Books | EPUB import, cover library, reading progress, bookmarks, highlights, typography, search, TOC and on-device text-to-speech |
+| Comics | CBZ/CBR and image-folder import; left-to-right, right-to-left, vertical pager, continuous and webtoon layouts; zoom, per-title preferences and media relinking |
+| Audio | Local audiobook files/folders, cover grid, continue listening, chapter navigation, seek, playback speed, skip intervals, sleep timer, background playback and original-file recovery |
+| AI | Bring your own Google Gemini key for Explain, Who, Recap and Recall; separate Cloudflare Worker endpoint/token for Visualize; saved model selection and explicit provider diagnostics |
+| Privacy | Local reader profiles and optional profile PIN, separate encrypted AI credentials, Offline Mode, encrypted reading-state sync, personal OPDS catalogs |
+| Accessibility | E-ink theme, responsive settings, adjustable reading typography, local dictionaries and Android TTS voices (including Hindi/Gujarati where installed and supported) |
 
----
+Books, Comics, Audio and Settings are the main tabs. Each media format has its own reader/player. Audio settings do not change EPUB text-to-speech preferences.
 
-## Why this project stands out
+**Not shipped:** PDF reading and iOS support. Internal — AI-G732 has a private text-gateway configuration screen, but live gateway acceptance is deferred; do not rely on it as a qualified service.
 
-Leisure Vaachak is not just an EPUB reader. It is a product-led engineering project built around four deliberate constraints:
+## Privacy and providers
 
-- **Distraction-free by design**  
-  Optimized for leisure reading instead of trying to be a general-purpose content app.
+Local EPUB/comic reading, imported audio and installed on-device TTS can work without an internet connection. Offline Mode blocks network AI and sync operations. When enabled and configured, AI sends relevant selected text or reading context directly to the chosen provider; Visualize always uses the configured Cloudflare image endpoint. Provider processing, quotas and retention policies apply. No automatic cross-provider fallback is intended.
 
-- **Offline-first architecture**  
-  Core reading workflows remain useful without connectivity.
+AI credentials are profile/slot-scoped, encrypted with Android Keystore-backed keys in app-private no-backup storage. Routine AI use does not require a separate native prompt on an eligible unlocked secure device. This is not a guarantee against an attacker controlling the app or OS. See [Security](SECURITY.md) for limitations.
 
-- **Privacy-first sync**  
-  Reading state, bookmarks, and highlights are designed to sync without turning user data into a product.
+## Personal libraries and sync
 
-- **Hardware-aware UX**  
-  Special attention is given to e-ink devices, low-refresh displays, and low-friction reading interactions.
+Use local EPUB files or an HTTPS OPDS catalog, including a self-hosted Calibre Content Server. See [Calibre with Caddy and Tailscale](docs/SELF_HOSTED_CALIBRE_WITH_CADDY.md). Optional reading-state sync uses [Vaachak Sync Server](https://github.com/vaachak-platform/vaachak-sync-server); do not assume comic/audio files or positions, provider secrets, or all local settings are synced.
 
-It also supports a broader platform direction around **Indian language accessibility**, with Android TTS support already working for languages such as **Hindi** and **Gujarati** where available on-device.
+## Install or upgrade
 
----
+The v2.0.0 package is `org.vaachak.reader.leisure`, versionCode 3. It uses the registered production signing certificate adopted for this release. Older installations signed with a different certificate cannot update in place: preserve any required reading data before uninstalling. Debug builds use a separate `.debug` application ID. See the [installation guide](docs/INSTALL_INSTRUCTIONS.md).
 
-## Product status
+## Development
 
-### Available now
-- Android app
-- EPUB reading
-- Bookmarks, highlights, and reading progress tracking
-- Privacy-aware sync support
-- Android TTS support
-- E-ink-friendly reading experience
+The Android app uses Kotlin, Jetpack Compose, Material 3, Readium, Media3, Hilt, Room, DataStore, Ktor and OkHttp. The `:core` module contains shared domain/data code and Android implementations; `:leisure` contains the application and media UI. See [architecture](ARCHITECTURE.md).
 
-### Planned
-- PDF support
-- Audiobook support
-- iOS expansion
-- Continued expansion of Indian language support
-- Future alignment with the broader Vaachak Platform roadmap
-
----
-
-## Key capabilities
-
-### E-Ink-aware reading experience
-- Zero-animation, low-distraction UI behavior tuned for e-paper refresh characteristics
-- Contrast controls to improve readability on Android e-ink hardware
-- Reader preferences for typography, spacing, layout, and visual comfort
-- Support for specialized reading fonts such as **OpenDyslexic** and **IA Writer Duospace**
-
-### Privacy-preserving sync
-- Client-side encryption model for reading progress, highlights, and bookmarks
-- Sync integration through the [Vaachak Sync Server](https://github.com/vaachak-platform/vaachak-sync-server)
-- Offline-first queueing and deferred synchronization when connectivity returns
-
-### Bring-your-own-key AI features
-- Context-aware reading recap using the user’s own Gemini API key
-- Text actions such as explain, investigate, and visualize
-- Offline Mode to disable cloud-dependent AI behavior instantly
-- Local-first settings storage with user-controlled configuration
-
----
-
-## Self-Hosted Calibre (Homelab)
-
-Leisure Vaachak supports connecting to a personal **Calibre Content Server** in a private homelab setup.
-
-Recommended architecture:
-
-- **Calibre Content Server** running locally on your server or Mac mini
-- **Caddy** as a reverse proxy with HTTPS
-- **Tailscale MagicDNS / `*.ts.net` hostname** for private access
-- **Leisure Vaachak** configured with your OPDS URL and login credentials
-
-Example OPDS URL:
-
-```text
-https://mycalibre.tailxxxxx.ts.net/calibre/opds
-```
-
-### Requirements
-
-- The Android device running Leisure Vaachak must also be connected to the **same Tailscale tailnet**
-- **MagicDNS** must be enabled in Tailscale
-- Calibre should be exposed through **HTTPS**
-- Save the Calibre username and password in the app when adding the catalog
-
-### Why this setup
-
-This approach keeps the client simple and secure:
-
-- **HTTPS only**
-- no insecure HTTP fallback
-- no trust-all TLS behavior
-- hostname-based access instead of raw local IPs
-- reverse proxy handles HTTPS while Calibre stays local behind it
-
-### Full setup guide
-
-See the full guide here:
-
-
-[docs/SELF_HOSTED_CALIBRE_WITH_CADDY.md](docs/SELF_HOSTED_CALIBRE_WITH_CADDY.md)
-
-
-That guide includes:
-
-- Calibre server startup example
-- Caddy reverse proxy configuration
-- Tailscale / MagicDNS notes
-- Android device requirements
-- troubleshooting for auth, DNS, and OPDS access
-
-## Engineering highlights
-
-This repository is designed to demonstrate product thinking, mobile engineering depth, and platform-level architecture decisions.
-
-### Architecture
-- Modular Android app structure with `:leisure` and shared `:core` modules
-- Kotlin Multiplatform-oriented foundation for future platform expansion
-- Unidirectional data flow and state-driven UI
-- Separation of domain, persistence, sync, and reading-engine concerns
-
-### Core technologies
-- **UI:** Jetpack Compose, Material 3
-- **Language:** Kotlin
-- **Shared foundation:** Kotlin Multiplatform principles
-- **Reading engine:** Readium Kotlin Toolkit
-- **Persistence:** Room, SQLite, Jetpack DataStore
-- **Networking:** Ktor Client, Retrofit, OkHttp
-- **Dependency Injection:** Dagger Hilt
-- **Security:** AES-GCM and PBKDF2-based client-side encryption primitives
-
-### Quality and release posture
-- Android CI
-- static analysis and linting
-- SonarCloud quality gate
-- CodeQL security scanning
-- OWASP MobSF workflow
-- locally signed release APKs, verified and manually published through GitHub Releases
-
-👉 **[Read the full architecture document](ARCHITECTURE.md)**
-
----
-
-## Repository structure
-
-```text
-.
-├── core/                  # Shared platform, data, sync, persistence, and domain logic
-├── leisure/               # Android application module for Leisure Vaachak
-├── docs/                  # User-facing and technical documentation
-├── .github/               # CI, release, security, and automation workflows
-└── ARCHITECTURE.md        # System-level architecture overview
-```
-
----
-
-## Download
-
-Prebuilt APKs are available from GitHub Releases:
-
-👉 **[Download the latest APK](https://github.com/vaachak-platform/vaachak-mobile/releases)**
-
-Need help side-loading?
-
-📲 **[Installation Instructions](docs/INSTALL_INSTRUCTIONS.md)**
-
----
-
-## Local development
-
-### Prerequisites
-- Android Studio
-- JDK 21 recommended
-- Android SDK configured
-- Git
-
-### Setup
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/vaachak-platform/vaachak-mobile.git
-   cd vaachak-mobile
-   ```
-
-2. Open the project in Android Studio.
-
-3. Sync Gradle.
-
-4. Build the Android app module:
-   ```bash
-   ./gradlew :leisure:assembleDebug
-   ```
-
-### Release build and publication
-Production release APKs are signed **only on a maintainer's local machine**, using an existing protected signing keystore. No release-signing key or password is supplied to GitHub Actions, and signed APKs are uploaded manually to GitHub Releases. See the [local signing and manual release guide](docs/RELEASE_SIGNING.md) for setup, certificate checks and publishing instructions.
+Prerequisites: Android SDK, JDK 21, Git and optionally Android Studio.
 
 ```bash
-./gradlew :leisure:assembleRelease
+git clone https://github.com/vaachak-platform/vaachak-mobile.git
+cd vaachak-mobile
+./gradlew :leisure:assembleDebug
 ```
 
----
+Android CI, lint/static analysis, SonarCloud, CodeQL and MobSF qualify changes. Production signing and publication are local/manual; no production signing secret belongs in CI. Maintainers use `bash tools/release/build-interactive-release.sh`; see [release signing](docs/RELEASE_SIGNING.md).
 
 ## Documentation
 
-- [User Guide](docs/USER_GUIDE.md)  
-  Setup, reader configuration, AI configuration, and dictionary support
+- [User guide](docs/USER_GUIDE.md) — setup, library, media controls, AI and troubleshooting.
+- [Installation](docs/INSTALL_INSTRUCTIONS.md) — APK verification and installation.
+- [Google Gemini setup](docs/GEMINI_SETUP.md) and [Cloudflare Worker setup](integrations/cloudflare-worker/README.md).
+- [v2.0.0 screenshot gallery](docs/images/v2.0.0/README.md) — actual production app screenshots as captured.
+- [Architecture](ARCHITECTURE.md) and [security](SECURITY.md).
+- [Roadmap](ROADMAP.md) — shipped scope and future priorities.
+- [Release record](docs/product/D91_RELEASE_V2_0_0.md) — evidence, limitations and published artifact.
+- [Adaptive settings](docs/ADAPTIVE_SETTINGS.md) and [Calibre setup](docs/SELF_HOSTED_CALIBRE_WITH_CADDY.md).
 
-- [Architecture](ARCHITECTURE.md)  
-  Module structure, sync model, and system design
-
-- [Local release signing](docs/RELEASE_SIGNING.md)  
-  Maintainer-owned signing keys, APK verification, and manual GitHub Release uploads
-
----
-
-## Platform context
-
-Leisure Vaachak is the flagship Android reading app within **Vaachak Platform**.
-
-**Vaachak Platform** aims to build:
-- focused reading experiences instead of one overloaded app
-- privacy-first sync and local ownership of data
-- better support for e-ink hardware
-- stronger support for Indian languages over time
-
-Current platform repositories:
-- [vaachak-mobile](https://github.com/vaachak-platform/vaachak-mobile)
-- [vaachak-sync-server](https://github.com/vaachak-platform/vaachak-sync-server)
-
----
-
-## Roadmap
-
-See the [repository roadmap](ROADMAP.md) for the maintained feature priorities, delivery phases, and acceptance criteria.
-
-Near-term priorities:
-- strengthen EPUB experience
-- add PDF support
-- add audiobook support
-- continue refining e-ink UX
-- expand Indian language support
-- prepare for broader Vaachak Platform expansion
-
----
+Leisure Vaachak is part of the [Vaachak Platform](https://github.com/vaachak-platform), with a focus on local ownership, calm reading, e-ink and Indian-language accessibility.
 
 ## License
 
-Leisure Vaachak is open-source software licensed under the **MIT License**.
-
-See [LICENSE](LICENSE).
-
----
-
-## Adaptive settings and e-ink readers
-
-Settings uses a category list on narrow app windows and a two-pane list/detail layout on wider e-reader and tablet windows, with a wider breakpoint for large accessibility fonts. Comic reading preferences are saved per local profile in DataStore. See [Adaptive Settings and E-Ink Testing](docs/ADAPTIVE_SETTINGS.md) for implementation details, test matrix, and feature status.
+MIT — see [LICENSE](LICENSE). Refer to bundled third-party notices for dependencies and licensed assets.
