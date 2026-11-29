@@ -87,6 +87,7 @@ import org.vaachak.reader.core.domain.model.ThemeMode
 import org.vaachak.reader.leisure.navigation.Screen
 import org.vaachak.reader.leisure.ui.audio.AudioPlayback
 import org.vaachak.reader.leisure.ui.audio.AudioShelfScreen
+import org.vaachak.reader.leisure.ui.audio.AudioReaderScreen
 import org.vaachak.reader.leisure.ui.comics.ComicReaderScreen
 import org.vaachak.reader.leisure.ui.comics.ComicShelfScreen
 import org.vaachak.reader.leisure.ui.bookshelf.BookshelfScreen
@@ -342,6 +343,15 @@ class MainActivity : AppCompatActivity() {
                                     )
                                 }
 
+                                // Audiobooks use a full-screen destination, just like Comics.
+                                composable(
+                                    route = "audio_reader/{audioId}",
+                                    arguments = listOf(navArgument("audioId") { type = NavType.StringType })
+                                ) { entry ->
+                                    AudioReaderScreen(vaultId = activeVaultId,
+                                        bookId = entry.arguments?.getString("audioId").orEmpty(),
+                                        onBack = { navController.popBackStack() })
+                                }
                                 composable(Screen.Highlights.route) { AllHighlightsScreen(onBack = { navController.popBackStack() }, onHighlightClick = { bookId, locator -> navController.navigate(Screen.Reader.createRoute(bookId, locator)) }) }
                                 composable(Screen.CatalogBrowser.route) { CatalogBrowserScreen(onBack = { navController.popBackStack() }, onReadBook = { uri -> val book = bookshelfViewModel.uiState.value.findBookByUri(uri); if (book != null) { navController.popBackStack(Screen.Library.route, false); navController.navigate(Screen.Reader.createRoute(book.bookHash)) } }, onGoToBookshelf = { navController.popBackStack(Screen.Library.route, false) }) }
                                 composable(Screen.Settings.route) { SettingsScreen(navController = navController) }
@@ -626,7 +636,9 @@ fun MainAppScreen(
                     isEink = isEink,
                     onOpenComic = onComicClick
                 )
-                2 -> AudioShelfScreen(vaultId = activeVaultId)
+                2 -> AudioShelfScreen(vaultId = activeVaultId, onOpenAudio = { audioId ->
+                    navController.navigate("audio_reader/${Uri.encode(audioId)}")
+                })
                 3 -> SettingsScreen(navController = navController)
             }
         }

@@ -42,21 +42,22 @@ class AudioControlsCoverageInstrumentedTest {
         var settings by mutableStateOf<AudioPreferences?>(null)
         var now by mutableStateOf<AudioNowPlaying?>(AudioNowPlaying("fixture",book.id,10000,60000,true,AudioPreferences()))
         var closed = false
-        compose.setContent { MaterialTheme { Column(Modifier.verticalScroll(rememberScrollState())) {
+        compose.setContent { MaterialTheme {
             AudioPlayerPanel(book.copy(titlePreferences=settings),AudioPreferences(),now,
                 onClose={closed=true},onCommand={a,v->commands.add(a to v)},onSettings={settings=it})
-        } } }
-        fun click(label:String) { compose.onNodeWithText(label).performScrollTo().performClick() }
-        fun tag(tag:String) { compose.onNodeWithTag(tag).performScrollTo().performClick() }
-        click("−15s"); click("Pause"); click("+30s"); click("Previous chapter"); click("Next chapter")
+        } }
+        fun click(label:String) { compose.onNodeWithText(label).performClick() }
+        fun tag(tag:String) { compose.onNodeWithTag(tag).performClick() }
+        fun transport(label:String) { compose.onNodeWithContentDescription(label).performClick() }
+        transport("−15s"); transport("Pause"); transport("+30s"); transport("Previous chapter"); transport("Next chapter")
         compose.onNodeWithTag("audio_seek").performScrollTo().performTouchInput { swipeRight() }
+        tag("audio_chapters")
+        compose.onNodeWithText("2. Second · 0:30").performClick()
+        tag("audio_info"); compose.onNodeWithText("Tracks: 1").assertExists(); click("Done")
+        tag("audio_title_settings")
         tag("audio_sleep"); compose.onNodeWithText("End of chapter").performClick()
         tag("audio_sleep"); compose.onNodeWithText("15 min").performClick()
         tag("audio_sleep"); compose.onNodeWithText("Off").performClick()
-        tag("audio_chapters"); tag("audio_chapter_select")
-        compose.onNodeWithText("2. Second · 0:30").performClick()
-        tag("audio_chapters")
-        tag("audio_title_settings")
         tag("audio_title_speed"); compose.onNodeWithText("1.25×").performClick()
         tag("audio_title_back"); compose.onNodeWithText("5s").performClick()
         tag("audio_title_forward"); compose.onNodeWithText("60s").performClick()
@@ -65,7 +66,7 @@ class AudioControlsCoverageInstrumentedTest {
         tag("audio_reset_title"); compose.onNodeWithText("Using global defaults").assertExists()
         click("Stop playback")
         compose.runOnIdle { assertTrue(closed); now=null; closed=false }
-        click("Play"); click("Close player")
+        transport("Play"); transport("Back to library")
         compose.runOnIdle {
             assertTrue(closed)
             assertTrue(commands.map { it.first }.containsAll(listOf("back","toggle","forward","previous","next","seek","sleepChapter","sleep","stop","open")))
@@ -84,7 +85,8 @@ class AudioControlsCoverageInstrumentedTest {
         var dialog by mutableStateOf(false)
         var files=0; var folders=0; var removals=0
         compose.setContent { MaterialTheme { Column(Modifier.verticalScroll(rememberScrollState())) {
-            AudioShelfHeader(busy,loaded,failed,message,playbackError,{files++},{folders++})
+            AudioShelfStatus(busy,loaded,failed,message,playbackError)
+            AudioShelfActions(busy,loaded,{files++},{folders++})
             if(dialog) AudioRemoveDialog({dialog=false},{dialog=false;removals++})
         } } }
         compose.onNodeWithText("Loading audiobooks…").assertExists()
@@ -111,7 +113,7 @@ class AudioControlsCoverageInstrumentedTest {
         var showDefaults by mutableStateOf(true)
         compose.setContent { MaterialTheme {
             if(showDefaults) Column(Modifier.verticalScroll(rememberScrollState())) { AudioDefaultsPanel(vault) }
-            else AudioShelfScreen(vault)
+            else AudioShelfScreen(vault, onOpenAudio = {})
         } }
         compose.waitUntil(15000) { compose.onAllNodesWithTag("audio_default_back").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("audio_default_back").performClick(); compose.onNodeWithText("5s").performClick()
@@ -119,12 +121,14 @@ class AudioControlsCoverageInstrumentedTest {
         compose.onNodeWithTag("audio_default_forward").performClick(); compose.onNodeWithText("60s").performClick()
         compose.waitUntil(15000) { store.load(vault).defaults.forward==60 }
         compose.runOnIdle { showDefaults=false }
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("audio_filter").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("audio_shelf").performScrollToIndex(1)
-        compose.onNodeWithTag("audio_filter").performClick(); compose.onNodeWithText("Finished").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("audio_shelf").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("audio_recent").performClick()
+        compose.onNodeWithTag("audio_all").performClick()
+        compose.onNodeWithText("Finished").assertDoesNotExist()
         compose.onNodeWithTag("audio_sort").performClick(); compose.onNodeWithText("Title").performClick()
+        compose.onNodeWithTag("audio_search_toggle").performClick()
         compose.onNodeWithTag("audio_search").performTextInput("missing")
-        compose.onNodeWithTag("audio_shelf").performScrollToIndex(2)
+        compose.onNodeWithTag("audio_search_toggle").performClick()
         compose.onNodeWithText("No audiobooks yet.").assertExists()
     }
     @Test fun pickerImportsRealLocalMediaAndHandlesDuplicateAndRemoval() {
@@ -154,8 +158,8 @@ class AudioControlsCoverageInstrumentedTest {
                     }
                 }
             }
-            compose.setContent { MaterialTheme { CompositionLocalProvider(LocalActivityResultRegistryOwner provides owner) { AudioShelfScreen(vault) } } }
-            compose.waitUntil(15000) { compose.onAllNodesWithTag("audio_filter").fetchSemanticsNodes().isNotEmpty() }
+            compose.setContent { MaterialTheme { CompositionLocalProvider(LocalActivityResultRegistryOwner provides owner) { AudioShelfScreen(vault, onOpenAudio = {}) } } }
+            compose.waitUntil(15000) { compose.onAllNodesWithTag("audio_shelf").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("audio_import_folder").performClick() // cancellation
             compose.runOnIdle { folderSelection=Uri.parse("file:///invalid") }
             compose.onNodeWithTag("audio_import_folder").performClick()
@@ -170,7 +174,8 @@ class AudioControlsCoverageInstrumentedTest {
             compose.runOnIdle { selection=emptyList() }
             compose.onNodeWithTag("audio_import_files").performClick()
             assertEquals(1,store.load(vault).books.size)
-            compose.onNodeWithTag("audio_shelf").performScrollToIndex(3)
+            compose.onNodeWithTag("audio_shelf").performScrollToIndex(0)
+            compose.onNodeWithTag("audio_menu_${item.id}").performClick()
             compose.onNodeWithTag("audio_remove_${item.id}").performClick()
             compose.onNodeWithTag("audio_confirm_remove").performClick()
             compose.waitUntil(15000) { store.load(vault).books.isEmpty() }
