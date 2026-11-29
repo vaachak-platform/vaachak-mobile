@@ -50,6 +50,15 @@ class BoundedCloudflareAiApiTest {
         val json = com.google.gson.JsonParser.parseString(buffer.readUtf8()).asJsonObject
         assertEquals(prompt.prompt, json.get("prompt").asString)
         assertEquals(prompt.width, json.get("width").asInt)
+        assertEquals(prompt.height, json.get("height").asInt)
+        assertEquals(prompt.numInferenceSteps, json.get("numInferenceSteps").asInt)
+        assertEquals(prompt.guidanceScale, json.get("guidanceScale").asInt)
+        assertEquals(prompt.scheduler, json.get("scheduler").asString)
+        assertEquals(
+            setOf("prompt", "width", "height", "numInferenceSteps",
+                "guidanceScale", "scheduler"),
+            json.keySet()
+        )
         assertEquals(1, calls.get())
         assertEquals(200, result.code())
         assertArrayEquals(bytes, requireNotNull(result.body()).use { it.bytes() })
