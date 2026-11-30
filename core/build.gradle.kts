@@ -83,7 +83,7 @@ kotlin {
                 implementation("androidx.test:core-ktx:1.7.0")
                 implementation("androidx.test.ext:junit-ktx:1.3.0")
                 implementation("androidx.room:room-testing:2.8.4")
-                implementation("org.robolectric:robolectric:4.16.1")
+                implementation("org.robolectric:robolectric:4.18.1")
                 implementation("org.bouncycastle:bcprov-jdk15on:1.70")
 
                 implementation(libs.junit)
