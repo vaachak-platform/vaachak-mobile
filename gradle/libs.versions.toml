@@ -10,7 +10,7 @@ app-versionName = "2.0.0"
 
 # -- Kotlin / Java --
 kotlin = "2.3.10"
-ksp = "2.3.6"
+ksp = "2.3.14"
 agp = "8.13.2"
 
 # -- Core Libraries --
