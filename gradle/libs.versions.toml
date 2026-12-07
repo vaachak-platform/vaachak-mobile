@@ -9,7 +9,7 @@ app-versionCode = "3"
 app-versionName = "2.0.0"
 
 # -- Kotlin / Java --
-kotlin = "2.3.10"
+kotlin = "2.5.0"
 ksp = "2.3.6"
 agp = "8.13.2"
 
