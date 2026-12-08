@@ -105,6 +105,23 @@ class PrivateGatewayClient @Inject constructor(baseClient: OkHttpClient) {
         return diagnosticClient.newCall(request).awaitParsed { parseCatalog(it, model) }
     }
 
+    /** Bounded, validated aliases; discovery never submits reading content or invokes a model. */
+    suspend fun listModels(base: String, bearer: String): List<String> {
+        val request = authorized("${base(base)}/models", bearer).get().build()
+        return diagnosticClient.newCall(request).awaitParsed { response ->
+            if (response.code != 200) throw GatewayHttpException(response.code)
+            val bytes = response.peekBody(65_537L).bytes()
+            if (bytes.size > 65_536) throw GatewayResponseException("Catalog too large")
+            val entries = JSONObject(bytes.toString(Charsets.UTF_8)).optJSONArray("data")
+                ?: throw GatewayResponseException("Invalid catalog")
+            if (entries.length() > GatewayCatalogChoice.MAX_MODELS) throw GatewayResponseException("Too many models")
+            val ids = List(entries.length()) { index ->
+                entries.optJSONObject(index)?.opt("id") as? String ?: throw GatewayResponseException("Invalid model id")
+            }
+            GatewayCatalogChoice.validated(ids)
+        }
+    }
+
     private fun parseChat(response: Response): String {
         if (response.code != 200) throw GatewayHttpException(response.code)
         val body = response.peekBody(131_072L).string()

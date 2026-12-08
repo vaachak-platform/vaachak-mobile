@@ -32,6 +32,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.TextButton
+import org.vaachak.reader.core.data.repository.GatewayCatalogReport
+import org.vaachak.reader.core.data.remote.GatewayCatalogChoice
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
@@ -116,6 +121,7 @@ fun AiConfigScreen(provider: AiTextProvider, onBack: () -> Unit, viewModel: Sett
                     }
                 },
                 onTestGateway = { diagnostics.check(vaultId) }, saving = saving, saveMessage = message,
+                onDiscoverGateway = { diagnostics.models(vaultId) }, onTestResponse = { diagnostics.response(vaultId) },
                 geminiModelPanel = { enabled, model -> GeminiModelPanel(vaultId, enabled, model) },
                 cloudflareDiagnosticPanel = { enabled -> CloudflareDiagnosticPanel(vaultId, enabled) })
         }
@@ -136,7 +142,9 @@ internal fun AiConfigForm(
     geminiModelPanel: (@Composable (Boolean, GeminiModelEditor) -> Unit)? = null,
     cloudflareDiagnosticPanel: (@Composable (Boolean) -> Unit)? = null,
     savedGeminiModel: String = "",
-    provider: AiTextProvider = state.aiConfig.textProvider
+    provider: AiTextProvider = state.aiConfig.textProvider,
+    onDiscoverGateway: (suspend () -> GatewayCatalogReport)? = null,
+    onTestResponse: (suspend () -> String)? = null
 ) {
     val isEink = state.themeMode == ThemeMode.E_INK
     var url by remember(state.aiConfig.cloudflareUrl) { mutableStateOf(state.aiConfig.cloudflareUrl) }
@@ -151,7 +159,8 @@ internal fun AiConfigForm(
     var diagnosticRevision by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     var dirtySlots by remember { mutableStateOf(emptySet<AiManagedSlot>()) }
-    val blocked = busy || saving || modelBusy
+    var diagnosticBusy by remember { mutableStateOf(false) }
+    val blocked = busy || saving || modelBusy || diagnosticBusy
     val savedGatewayUnchanged = provider == state.aiConfig.textProvider &&
         gatewayUrl == state.aiConfig.gatewayUrl && gatewayModel == state.aiConfig.gatewayModel &&
         AiManagedSlot.GATEWAY !in dirtySlots
@@ -167,7 +176,7 @@ internal fun AiConfigForm(
     TidScreen(Tid.Screen.aiConfig) {
         Scaffold(topBar = { VaachakHeader(title = aiProviderTitle(provider), onBack = onBack, isEink = isEink) }) { padding ->
             Column(modifier = Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)) {
-                Text(if (provider == state.aiConfig.textProvider) "Active text provider" else "Not active for text. Save Changes to activate.",
+                Text(if (provider == state.aiConfig.textProvider) "Active text provider" else "Not active for text. Select it in AI & Providers to activate.",
                     modifier = Modifier.tid("ai_config_active_provider"), style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(12.dp))
                 if (provider == AiTextProvider.PRIVATE_GATEWAY) {
@@ -180,9 +189,20 @@ internal fun AiConfigForm(
                                 label = { Text("Gateway HTTPS API base (/v1)") }, modifier = Modifier.fillMaxWidth().tid("ai_config_gateway_url"), singleLine = true)
                             OutlinedTextField(value = gatewayModel, onValueChange = { gatewayModel = it; diagnosticRevision++ }, enabled = !blocked,
                                 label = { Text("Model alias") }, modifier = Modifier.fillMaxWidth().tid("ai_config_gateway_model"), singleLine = true)
+                            if (onDiscoverGateway != null || onTestResponse != null) {
+                                androidx.compose.runtime.key(state.aiConfig.gatewayUrl, state.aiConfig.gatewayModel,
+                                    state.aiConfig.textProvider, state.isOfflineMode, diagnosticRevision) {
+                                    GatewayAcceptancePanel(
+                                        canDiscover = !blocked && provider == state.aiConfig.textProvider &&
+                                            gatewayUrl == state.aiConfig.gatewayUrl && ready(AiManagedSlot.GATEWAY) && !state.isOfflineMode,
+                                        canRespond = !blocked && savedGatewayUnchanged && ready(AiManagedSlot.GATEWAY) && !state.isOfflineMode,
+                                        model = gatewayModel, onSelect = { gatewayModel = it }, onBusy = { diagnosticBusy = it },
+                                        onDiscover = onDiscoverGateway, onResponse = onTestResponse)
+                                }
+                            }
                             AiCredentialPanel(AiManagedSlot.GATEWAY, statuses[AiManagedSlot.GATEWAY], blocked, updateBusy,
                                 onDraftChanged = { updateDirty(AiManagedSlot.GATEWAY, it) }) { action, value -> onManage(AiManagedSlot.GATEWAY, action, value) }
-                            if (onTestGateway != null) androidx.compose.runtime.key(diagnosticRevision, state.aiConfig.gatewayUrl, state.aiConfig.gatewayModel) {
+                            if (onTestGateway != null) androidx.compose.runtime.key(diagnosticRevision, state.aiConfig.gatewayUrl, state.aiConfig.gatewayModel, gatewayModel, state.aiConfig.textProvider, state.isOfflineMode) {
                                 GatewayDiagnosticsPanel(enabled = !blocked && savedGatewayUnchanged && ready(AiManagedSlot.GATEWAY) && !state.isOfflineMode,
                                     onTest = onTestGateway)
                             }
@@ -251,10 +271,65 @@ internal fun AiConfigForm(
                             if (external) autoSave else state.aiConfig.autoSaveRecaps,
                             AiGatewayUpdate(provider, if (external) state.aiConfig.gatewayUrl else gatewayUrl,
                                 if (external) state.aiConfig.gatewayModel else gatewayModel, ""),
-                            geminiModel = geminiModel.takeIf { external && modelChanged }))
+                            geminiModel = geminiModel.takeIf { external && modelChanged }, activateProvider = false))
                     }
                 }, modifier = Modifier.fillMaxWidth().height(50.dp).tid("ai_config_save")) { Text("Save Changes", fontWeight = FontWeight.Bold) }
             }
         }
+    }
+}
+
+
+@Composable
+private fun GatewayAcceptancePanel(
+    canDiscover: Boolean, canRespond: Boolean, model: String, onSelect: (String) -> Unit,
+    onBusy: (Boolean) -> Unit, onDiscover: (suspend () -> GatewayCatalogReport)?, onResponse: (suspend () -> String)?
+) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var models by remember { mutableStateOf(emptyList<String>()) }
+    var expanded by remember { mutableStateOf(false) }
+    var catalogMessage by remember { mutableStateOf("") }
+    var responseMessage by remember(model) { mutableStateOf("") }
+    if (onDiscover != null) {
+        Button(enabled = canDiscover, onClick = {
+            onBusy(true)
+            scope.launch {
+                try {
+                    val report = onDiscover()
+                    models = GatewayCatalogChoice.validated(report.models)
+                    catalogMessage = report.message
+                    onSelect(GatewayCatalogChoice.resolve(model, models))
+                } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                catch (_: Exception) { models = emptyList(); catalogMessage = "Model discovery failed." }
+                finally { onBusy(false) }
+            }
+        }, modifier = Modifier.fillMaxWidth().tid("r641_discover_models")) { Text("Discover Models") }
+        if (catalogMessage.isNotBlank()) Text(catalogMessage)
+        if (models.isNotEmpty()) {
+            TextButton(enabled = canDiscover, onClick = { expanded = true }, modifier = Modifier.tid("r641_model_selector")) {
+                Text("Model: ${model.ifBlank { "Choose model" }}")
+            }
+            DropdownMenu(expanded = expanded && canDiscover, onDismissRequest = { expanded = false }) {
+                models.forEach { alias ->
+                    DropdownMenuItem(text = { Text(alias) }, modifier = Modifier.tid("r641_model_option_$alias"),
+                        onClick = { onSelect(alias); expanded = false })
+                }
+            }
+            Text("Save Changes to use the selected model.", style = MaterialTheme.typography.bodySmall)
+        }
+    }
+    if (onResponse != null) {
+        Button(enabled = canRespond, onClick = {
+            onBusy(true)
+            responseMessage = "Testing synthetic text…"
+            scope.launch {
+                try { responseMessage = onResponse() }
+                catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                catch (_: Exception) { responseMessage = "AI response test failed." }
+                finally { onBusy(false) }
+            }
+        }, modifier = Modifier.fillMaxWidth().tid("r641_test_response")) { Text("Test AI Response") }
+        if (responseMessage.isNotBlank()) Text(responseMessage, modifier = Modifier.tid("r641_response_result"))
+        Text("Uses built-in synthetic text only; no reading content is sent.", style = MaterialTheme.typography.bodySmall)
     }
 }
