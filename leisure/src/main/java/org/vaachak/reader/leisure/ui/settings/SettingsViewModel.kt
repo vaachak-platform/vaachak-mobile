@@ -57,7 +57,8 @@ class AiConfigSaveRequest(
     val cloudflareToken: String,
     val autoSaveRecaps: Boolean,
     val gateway: AiGatewayUpdate,
-    val geminiModel: String? = null
+    val geminiModel: String? = null,
+    val activateProvider: Boolean = true
 )
 
 private data class AccountState(
@@ -214,7 +215,12 @@ class SettingsViewModel @Inject constructor(
     fun saveConfiguration(vault: String, request: AiConfigSaveRequest) =
         viewModelScope.async(start = CoroutineStart.LAZY) {
             settingsRepo.saveAiConfiguration(vault, AiConfigurationUpdate(request.gateway.provider,
-                request.cloudflareUrl, request.gateway.url, request.gateway.model, request.autoSaveRecaps, request.geminiModel, preserveInactive = true))
+                request.cloudflareUrl, request.gateway.url, request.gateway.model, request.autoSaveRecaps, request.geminiModel, preserveInactive = true), activateProvider = request.activateProvider)
+        }
+
+    fun selectTextProvider(vault: String, provider: AiTextProvider) =
+        viewModelScope.async(start = CoroutineStart.LAZY) {
+            settingsRepo.selectAiProvider(vault, provider)
         }
 
     private val themeFlow = combine(

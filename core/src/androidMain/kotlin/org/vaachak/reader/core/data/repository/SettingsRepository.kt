@@ -418,8 +418,8 @@ class SettingsRepository @Inject constructor(
         store.edit { it.remove(legacy); it[version] = AiCutover.V3.name; it.bumpCredentialRevision() }
     }
 
-    private fun applyAiConfiguration(prefs: MutablePreferences, update: AiConfigurationUpdate, validatedModel: String?) {
-        prefs[AI_TEXT_PROVIDER] = update.provider.name
+    private fun applyAiConfiguration(prefs: MutablePreferences, update: AiConfigurationUpdate, validatedModel: String?, activateProvider: Boolean) {
+        if (activateProvider) prefs[AI_TEXT_PROVIDER] = update.provider.name
         if (!update.preserveInactive || update.provider == AiTextProvider.GEMINI) {
             prefs[CF_URL] = update.cloudflareUrl.trim()
             prefs[AUTO_SAVE_RECAPS_KEY] = update.autoSaveRecaps
@@ -433,13 +433,27 @@ class SettingsRepository @Inject constructor(
     }
 
     /** Pinned nonsecret settings transaction: never decrypt or rewrite a retained secret. */
-    suspend fun saveAiConfiguration(expectedVault: String, update: AiConfigurationUpdate) = withContext(AppCoroutineConfig.io) {
+    suspend fun saveAiConfiguration(expectedVault: String, update: AiConfigurationUpdate, activateProvider: Boolean = true) = withContext(AppCoroutineConfig.io) {
         val validatedModel = update.geminiModel?.let(org.vaachak.reader.core.data.remote.GeminiTextModels::normalize)
         vaultRepository.aiMutationMutex.withLock {
             credentialMutex.withLock {
                 requireAiVault(expectedVault)
                 getVaultDataStore(expectedVault).edit {
-                    applyAiConfiguration(it, update, validatedModel)
+                    applyAiConfiguration(it, update, validatedModel, activateProvider)
+                }
+                Unit
+            }
+        }
+    }
+
+    /** Explicit provider selection: retain all saved endpoint metadata and credential slots. */
+    suspend fun selectAiProvider(expectedVault: String, provider: AiTextProvider) = withContext(AppCoroutineConfig.io) {
+        vaultRepository.aiMutationMutex.withLock {
+            credentialMutex.withLock {
+                requireAiVault(expectedVault)
+                getVaultDataStore(expectedVault).edit {
+                    it[AI_TEXT_PROVIDER] = provider.name
+                    it.bumpCredentialRevision()
                 }
                 Unit
             }

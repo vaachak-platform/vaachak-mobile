@@ -223,4 +223,20 @@ class SettingsViewModelTest {
         coVerify(exactly = 0) { settingsRepo.manageAiCredential(any(), any(), any(), any()) }
     }
 
+    @Test
+    fun `explicit selection and inactive configuration save stay scoped to pinned vault`() = runTest(testDispatcher) {
+        coEvery { settingsRepo.selectAiProvider("profile_1", AiTextProvider.GEMINI) } returns Unit
+        coEvery { settingsRepo.saveAiConfiguration("profile_1", any(), false) } returns Unit
+        val selection = viewModel.selectTextProvider("profile_1", AiTextProvider.GEMINI)
+        coVerify(exactly = 0) { settingsRepo.selectAiProvider(any(), any()) }
+        selection.awaitAiOperation()
+        viewModel.saveConfiguration("profile_1", AiConfigSaveRequest("", "https://fixture.invalid/image", "", false,
+            AiGatewayUpdate(AiTextProvider.PRIVATE_GATEWAY, "https://fixture.tailnet.ts.net:8443/v1", "local-chat", ""),
+            activateProvider = false)).awaitAiOperation()
+        coVerify(exactly = 1) { settingsRepo.selectAiProvider("profile_1", AiTextProvider.GEMINI) }
+        coVerify(exactly = 1) { settingsRepo.saveAiConfiguration("profile_1", match {
+            it.preserveInactive && it.provider == AiTextProvider.PRIVATE_GATEWAY
+        }, false) }
+        coVerify(exactly = 0) { settingsRepo.manageAiCredential(any(), any(), any(), any()) }
+    }
 }

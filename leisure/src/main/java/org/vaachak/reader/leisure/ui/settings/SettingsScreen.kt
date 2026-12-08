@@ -72,6 +72,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import org.vaachak.reader.core.domain.model.ComicPreferences
+import org.vaachak.reader.core.domain.model.AiTextProvider
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import org.vaachak.reader.core.domain.model.ComicPageFit
 import org.vaachak.reader.core.domain.model.ComicReadingDirection
 import org.vaachak.reader.core.domain.model.ComicReadingMode
@@ -102,7 +105,9 @@ internal data class SettingsContentState(
     val settings: SettingsUiState,
     val activeVaultId: String,
     val isMultiUserMode: Boolean,
-    val comics: ComicPreferences
+    val comics: ComicPreferences,
+    val geminiModel: String = "",
+    val providerReady: Boolean = true
 )
 
 /** Production and tests use the same UI callbacks. Secrets never enter UI state. */
@@ -110,7 +115,8 @@ internal data class SettingsUiActions(
     val saveComicPreferences: (ComicPreferences) -> Unit,
     val setMultiUserMode: (Boolean) -> Unit,
     val switchVault: (String) -> Unit,
-    val toggleOfflineMode: (Boolean) -> Unit
+    val toggleOfflineMode: (Boolean) -> Unit,
+    val selectTextProvider: (suspend (String, AiTextProvider) -> Unit)? = null
 )
 
 @Composable
@@ -122,14 +128,18 @@ fun SettingsScreen(
     val activeVaultId by viewModel.activeVaultId.collectAsState()
     val isMultiUserMode by viewModel.isMultiUserMode.collectAsState()
     val comicPreferences by viewModel.comicPreferences.collectAsState()
+    val aiSnapshotFlow = remember(activeVaultId) { viewModel.aiEditorSnapshot(activeVaultId) }
+    val aiSnapshot by aiSnapshotFlow.collectAsState(initial = null)
     SettingsScreenContent(
-        model = SettingsContentState(state, activeVaultId, isMultiUserMode, comicPreferences),
+        model = SettingsContentState(aiSnapshot?.let { state.copy(aiConfig = it.configuration, isOfflineMode = it.offline) } ?: state,
+            activeVaultId, isMultiUserMode, comicPreferences, aiSnapshot?.geminiModel.orEmpty(), aiSnapshot != null),
         navController = navController,
         actions = SettingsUiActions(
             saveComicPreferences = { viewModel.saveComicPreferences(it) },
             setMultiUserMode = viewModel::setMultiUserMode,
             switchVault = viewModel::switchVault,
-            toggleOfflineMode = viewModel::toggleOfflineMode
+            toggleOfflineMode = viewModel::toggleOfflineMode,
+            selectTextProvider = { vault, provider -> viewModel.selectTextProvider(vault, provider).awaitAiOperation() }
         )
     )
 }
@@ -290,7 +300,9 @@ private fun SettingsDetail(
                 SettingsCategory.COMICS -> ComicsSettingsTab(model.comics, onChange = actions.saveComicPreferences)
                 SettingsCategory.AUDIO -> AudioSettingsTab(navController, model.activeVaultId)
                 SettingsCategory.CONTENT -> ContentSettingsTab(navController)
-                SettingsCategory.INTELLIGENCE -> IntelligenceSettingsTab(model.settings, navController)
+                SettingsCategory.INTELLIGENCE -> IntelligenceSettingsTab(
+                    model.settings, navController, model.geminiModel, model.activeVaultId, actions.selectTextProvider, model.providerReady
+                )
             }
             Spacer(Modifier.height(32.dp))
         }
@@ -552,7 +564,10 @@ fun ContentSettingsTab(navController: NavController) {
 }
 
 @Composable
-fun IntelligenceSettingsTab(state: SettingsUiState, navController: NavController) {
+fun IntelligenceSettingsTab(
+    state: SettingsUiState, navController: NavController, geminiModel: String = "", vaultId: String = "",
+    onSelect: (suspend (String, AiTextProvider) -> Unit)? = null, ready: Boolean = true
+) {
     if (state.isOfflineMode) {
         Card(
             modifier = Modifier
@@ -571,7 +586,34 @@ fun IntelligenceSettingsTab(state: SettingsUiState, navController: NavController
         }
     }
 
-    // Opening either settings page does not change the active text provider.
+    // Selection is explicit; editing a credential or endpoint never switches the provider.
+    val scope = rememberCoroutineScope()
+    var switching by remember(vaultId) { mutableStateOf(false) }
+    var providerError by remember(vaultId) { mutableStateOf("") }
+    SettingsGroup(title = "Active text provider") {
+        val active = state.aiConfig.textProvider
+        for (choice in AiTextProvider.entries) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                RadioButton(selected = ready && active == choice, enabled = ready && onSelect != null && !switching && active != choice,
+                    onClick = {
+                        if (ready && onSelect != null && !switching) {
+                            switching = true
+                            providerError = ""
+                            scope.launch {
+                                try { onSelect(vaultId, choice) }
+                                catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                                catch (_: Exception) { providerError = "Could not switch text provider." }
+                                finally { switching = false }
+                            }
+                        }
+                    }, modifier = Modifier.tid("ai_provider_${choice.name.lowercase()}"))
+                Text(if (choice == AiTextProvider.PRIVATE_GATEWAY) "Homelab AI Gateway" else "Google Gemini")
+            }
+        }
+        Text(if (!ready) "Loading active model…" else "Active model: " + (if (active == AiTextProvider.PRIVATE_GATEWAY) state.aiConfig.gatewayModel else geminiModel).ifBlank { "Not configured" })
+        if (providerError.isNotBlank()) Text(providerError, color = MaterialTheme.colorScheme.error)
+        Text("Offline Mode disables AI. No automatic external fallback is enabled.", style = MaterialTheme.typography.bodySmall)
+    }
     SettingsGroup(title = "AI Configuration") {
         SettingsTile(
             icon = Icons.Default.AutoAwesome,
