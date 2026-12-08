@@ -1,7 +1,11 @@
 package org.vaachak.reader.leisure.ui.settings
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -33,15 +37,17 @@ class R641GatewayFormTest {
         var selectedVault = ""
         compose.setContent {
             MaterialTheme {
-                IntelligenceSettingsTab(SettingsUiState(aiConfig = AiConfig(textProvider = provider.value,
-                    gatewayModel = "local-chat")), rememberNavController(), "gemini-fixture", "fixture-vault", { vault, choice ->
-                    selectedVault = vault
-                    provider.value = choice
-                })
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    IntelligenceSettingsTab(SettingsUiState(aiConfig = AiConfig(textProvider = provider.value,
+                        gatewayModel = "local-chat")), rememberNavController(), "gemini-fixture", "fixture-vault", { vault, choice ->
+                        selectedVault = vault
+                        provider.value = choice
+                    })
+                }
             }
         }
         compose.onNodeWithText("Active model: gemini-fixture").assertExists()
-        compose.onNodeWithTag("ai_provider_private_gateway").performClick()
+        compose.onNodeWithTag("ai_provider_private_gateway").performScrollTo().assertIsEnabled().performClick()
         compose.onNodeWithText("Active model: local-chat").assertExists()
         compose.runOnIdle { assertEquals("fixture-vault", selectedVault) }
     }
