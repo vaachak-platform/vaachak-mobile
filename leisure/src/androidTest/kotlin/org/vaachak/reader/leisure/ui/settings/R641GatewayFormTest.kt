@@ -84,4 +84,57 @@ class R641GatewayFormTest {
             assertFalse(saved?.activateProvider ?: true)
         }
     }
+
+    @Test fun discoveryAndResponseErrorsRecoverWithoutActivatingProvider() {
+        var attempts = 0
+        var responses = 0
+        val config = AiConfig(textProvider = AiTextProvider.PRIVATE_GATEWAY,
+            gatewayUrl = "https://fixture.tailnet.ts.net:8443/v1", gatewayModel = "local-chat")
+        compose.setContent {
+            MaterialTheme {
+                AiConfigForm(SettingsUiState(aiConfig = config), onBack = {},
+                    statuses = AiManagedSlot.entries.associateWith { AiCredentialStatus.SAVED },
+                    onManage = { _, _, _ -> }, onSave = {},
+                    onDiscoverGateway = {
+                        attempts++
+                        if (attempts == 1) error("synthetic failure")
+                        GatewayCatalogReport(emptyList(), "No models available")
+                    }, onTestResponse = { responses++; error("synthetic failure") })
+            }
+        }
+        compose.onNodeWithTag("r641_discover_models").performScrollTo().performClick()
+        compose.onNodeWithText("Model discovery failed.").assertExists()
+        compose.onNodeWithTag("r641_discover_models").performScrollTo().assertIsEnabled().performClick()
+        compose.onNodeWithText("No models available").assertExists()
+        compose.onNodeWithTag("r641_model_selector").assertDoesNotExist()
+        compose.onNodeWithTag("r641_test_response").performScrollTo().assertIsEnabled().performClick()
+        compose.onNodeWithText("AI response test failed.").assertExists()
+        compose.onNodeWithTag("r641_test_response").assertIsEnabled()
+        compose.runOnIdle { assertEquals(2, attempts); assertEquals(1, responses) }
+    }
+
+    @Test fun providerChoiceLoadingBlankModelAndFailedSwitchRemainExplicit() {
+        val ready = mutableStateOf(false)
+        var calls = 0
+        compose.setContent {
+            MaterialTheme {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    IntelligenceSettingsTab(SettingsUiState(aiConfig = AiConfig(textProvider = AiTextProvider.GEMINI)),
+                        rememberNavController(), "", "fixture-vault", { vault, _ ->
+                            assertEquals("fixture-vault", vault)
+                            calls++
+                            error("synthetic failure")
+                        }, ready.value)
+                }
+            }
+        }
+        compose.onNodeWithText("Loading active model…").assertExists()
+        compose.onNodeWithTag("ai_provider_private_gateway").performScrollTo().assertIsNotEnabled()
+        compose.runOnIdle { ready.value = true }
+        compose.onNodeWithText("Active model: Not configured").assertExists()
+        compose.onNodeWithTag("ai_provider_private_gateway").performScrollTo().assertIsEnabled().performClick()
+        compose.onNodeWithText("Could not switch text provider.").assertExists()
+        compose.onNodeWithTag("ai_provider_private_gateway").assertIsEnabled()
+        compose.runOnIdle { assertEquals(1, calls) }
+    }
 }

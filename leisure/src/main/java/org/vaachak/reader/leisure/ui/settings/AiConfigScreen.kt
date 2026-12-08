@@ -120,8 +120,8 @@ fun AiConfigScreen(provider: AiTextProvider, onBack: () -> Unit, viewModel: Sett
                         }
                     }
                 },
-                onTestGateway = { diagnostics.check(vaultId) }, saving = saving, saveMessage = message,
-                onDiscoverGateway = { diagnostics.models(vaultId) }, onTestResponse = { diagnostics.response(vaultId) },
+                onTestGateway = { diagnostics.check(vaultId).awaitAiOperation() }, saving = saving, saveMessage = message,
+                onDiscoverGateway = { diagnostics.models(vaultId).awaitAiOperation() }, onTestResponse = { diagnostics.response(vaultId).awaitAiOperation() },
                 geminiModelPanel = { enabled, model -> GeminiModelPanel(vaultId, enabled, model) },
                 cloudflareDiagnosticPanel = { enabled -> CloudflareDiagnosticPanel(vaultId, enabled) })
         }
