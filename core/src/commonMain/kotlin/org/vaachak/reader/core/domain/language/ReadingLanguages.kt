@@ -104,4 +104,28 @@ object ReadingLanguages {
         val code = normalize(tag) ?: return null
         return if (code == SANSKRIT.code) HINDI.code else code
     }
+
+    /** The read-aloud picker value that means "follow the book's language". */
+    const val BOOK_DEFAULT = "default"
+
+    fun isBookDefault(pickerCode: String?): Boolean =
+        pickerCode.isNullOrBlank() || pickerCode == BOOK_DEFAULT
+
+    /**
+     * The language to force on the speech engine, or null to let it follow the book's own
+     * metadata and per-element language tags. A language picked for read-aloud always wins.
+     * Otherwise the book's language is forced only when the metadata disagrees with it, or
+     * when it has no voice (Sanskrit), so mixed-language books keep their own tags.
+     */
+    fun speechOverride(pickerCode: String?, bookLanguage: String?, declaredLanguage: String?): String? {
+        if (!isBookDefault(pickerCode)) return speechLanguageFor(pickerCode)
+        val speech = speechLanguageFor(bookLanguage) ?: return null
+        return speech.takeIf { it != normalize(declaredLanguage) }
+    }
+
+    /** The language whose voices the read-aloud voice picker lists. */
+    fun voiceLanguage(pickerCode: String?, bookLanguage: String?, deviceLanguage: String): String {
+        val chosen = if (isBookDefault(pickerCode)) bookLanguage else pickerCode
+        return speechLanguageFor(chosen) ?: deviceLanguage
+    }
 }

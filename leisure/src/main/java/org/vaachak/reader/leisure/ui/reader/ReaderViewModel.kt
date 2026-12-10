@@ -774,16 +774,7 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Language to force on the speech engine for the open book, or null to let Readium use the
-     * book's own metadata and xml:lang tags. Forcing is needed only when the metadata is wrong
-     * or missing, or when no voice exists for the book's language (Sanskrit).
-     */
-    private fun bookSpeechLanguage(bookLanguage: String?): Language? {
-        val speech = ReadingLanguages.speechLanguageFor(bookLanguage) ?: return null
-        val declared = ReadingLanguages.normalize(_publication.value?.metadata?.languages?.firstOrNull())
-        return if (speech == declared) null else Language(speech)
-    }
+    private fun declaredLanguage(): String? = _publication.value?.metadata?.languages?.firstOrNull()
 
     fun prepareHighlight(l: Locator) {
         pendingHighlightLocator = l
@@ -1014,11 +1005,10 @@ class ReaderViewModel @Inject constructor(
                 ) { prefs: TtsSettings, voice: AndroidTtsEngine.Voice?, lang: String, bookLang: String? ->
                     TtsInputs(prefs, voice, lang, bookLang)
                 }.collect { (prefs, voice, langCode, bookLang) ->
-                    val activeLangObj = when {
-                        langCode != "default" && langCode.isNotEmpty() ->
-                            ReadingLanguages.speechLanguageFor(langCode)?.let { Language(it) }
-                        voice != null -> voice.language
-                        else -> bookSpeechLanguage(bookLang)
+                    val activeLangObj = if (voice != null && ReadingLanguages.isBookDefault(langCode)) {
+                        voice.language
+                    } else {
+                        ReadingLanguages.speechOverride(langCode, bookLang, declaredLanguage())?.let { Language(it) }
                     }
 
                     val voiceMap = if (voice != null && activeLangObj != null) {
@@ -1269,11 +1259,7 @@ class ReaderViewModel @Inject constructor(
 
     fun getVoicesForLanguage(languageCode: String): List<Voice> {
         val nav = ttsNavigator ?: return emptyList()
-        val targetLangCode = if (languageCode == "default" || languageCode.isEmpty()) {
-            ReadingLanguages.speechLanguageFor(_bookLanguage.value) ?: Locale.getDefault().language
-        } else {
-            ReadingLanguages.speechLanguageFor(languageCode) ?: languageCode.take(2)
-        }
+        val targetLangCode = ReadingLanguages.voiceLanguage(languageCode, _bookLanguage.value, Locale.getDefault().language)
 
         return nav.voices.filter { it.language.code.startsWith(targetLangCode) }
     }

@@ -549,7 +549,7 @@ fun LayoutPreviewCard(
  * with publisher styles on, because it changes how text is shaped and read aloud, not styling.
  */
 @Composable
-private fun BookLanguageRow(
+internal fun BookLanguageRow(
     languageCode: String?,
     contentColor: Color,
     containerColor: Color,

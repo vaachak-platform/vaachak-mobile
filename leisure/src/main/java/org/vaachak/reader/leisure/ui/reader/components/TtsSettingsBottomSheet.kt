@@ -107,6 +107,17 @@ fun parseLocalVoice(voice: AndroidTtsEngine.Voice, index: Int): ParsedVoice? {
         null
     }
 }
+/** Read-aloud language choices: the book's own language first, then every supported language. */
+internal fun ttsLanguageOptions(bookLanguage: String?): List<Pair<String, String>> {
+    val bookLabel = bookLanguage?.let { "Book (${ReadingLanguages.displayName(it)})" } ?: "Book language"
+    return listOf(ReadingLanguages.BOOK_DEFAULT to bookLabel) +
+        ReadingLanguages.supported.map { it.code to it.englishName }
+}
+
+/** Label of the picked read-aloud language, falling back to the book's own language. */
+internal fun ttsLanguageLabel(options: List<Pair<String, String>>, pickerCode: String): String =
+    options.firstOrNull { it.first == pickerCode }?.second ?: options.first().second
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TtsSettingsBottomSheet(
@@ -215,10 +226,8 @@ fun TtsSettingsBottomSheet(
                         Text("Language", style = MaterialTheme.typography.labelSmall, color = contentColor.copy(alpha = 0.7f))
                         var langExpanded by remember { mutableStateOf(false) }
                         val bookLanguage by viewModel.bookLanguage.collectAsStateWithLifecycle()
-                        val bookLabel = bookLanguage?.let { "Book (${ReadingLanguages.displayName(it)})" } ?: "Book language"
-                        val languages = listOf("default" to bookLabel) +
-                            ReadingLanguages.supported.map { it.code to it.englishName }
-                        val currentLangLabel = languages.find { it.first == currentLang }?.second ?: bookLabel
+                        val languages = ttsLanguageOptions(bookLanguage)
+                        val currentLangLabel = ttsLanguageLabel(languages, currentLang)
 
                         Box {
                             OutlinedButton(

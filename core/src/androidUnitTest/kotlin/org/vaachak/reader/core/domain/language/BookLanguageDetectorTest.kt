@@ -100,4 +100,43 @@ class BookLanguageDetectorTest {
         assertEquals("English", ReadingLanguages.displayName("en"))
         assertEquals("NE", ReadingLanguages.displayName("ne"))
     }
+
+    @Test
+    fun `picked read-aloud language always wins`() {
+        assertEquals("ta", ReadingLanguages.speechOverride("ta", "hi", "hi"))
+        assertEquals("hi", ReadingLanguages.speechOverride("sa", "en", "en"))
+    }
+
+    @Test
+    fun `book language is forced only when metadata disagrees or has no voice`() {
+        assertNull(ReadingLanguages.speechOverride("default", "hi", "hi-IN"))
+        assertEquals("hi", ReadingLanguages.speechOverride("default", "hi", "en"))
+        assertEquals("hi", ReadingLanguages.speechOverride(null, "sa", "sa"))
+        assertEquals("mr", ReadingLanguages.speechOverride("", "mr", null))
+        assertNull(ReadingLanguages.speechOverride("default", null, "en"))
+    }
+
+    @Test
+    fun `voice list follows the picker, then the book, then the device`() {
+        assertEquals("ta", ReadingLanguages.voiceLanguage("ta", "hi", "en"))
+        assertEquals("hi", ReadingLanguages.voiceLanguage("default", "sa", "en"))
+        assertEquals("bn", ReadingLanguages.voiceLanguage("default", "bn", "en"))
+        assertEquals("en", ReadingLanguages.voiceLanguage("default", null, "en"))
+    }
+
+    @Test
+    fun `book default picker values`() {
+        assertTrue(ReadingLanguages.isBookDefault(null))
+        assertTrue(ReadingLanguages.isBookDefault(""))
+        assertTrue(ReadingLanguages.isBookDefault("default"))
+        assertFalse(ReadingLanguages.isBookDefault("hi"))
+    }
+
+    @Test
+    fun `unknown or empty tags have fallback names`() {
+        assertEquals("Unknown", ReadingLanguages.displayName(null))
+        assertNull(ReadingLanguages.find("und"))
+        assertEquals(ReadingLanguages.TELUGU, ReadingLanguages.defaultFor(TextScript.TELUGU))
+        assertEquals(ReadingLanguages.ENGLISH, ReadingLanguages.defaultFor(TextScript.LATIN))
+    }
 }

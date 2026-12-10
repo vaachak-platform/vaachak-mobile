@@ -304,7 +304,7 @@ fun BookshelfScreen(
                                 items(state.availableFilters) { filter ->
                                     val isSelected = state.activeFilter == filter
                                     Text(
-                                        text = if (filter == "All") filter else ReadingLanguages.displayName(filter),
+                                        text = languageFilterLabel(filter),
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                         color = if (isSelected) contentColor else contentColor.copy(alpha = 0.5f),
                                         modifier = Modifier.clickable { viewModel.setFilter(filter) }.padding(8.dp)
@@ -617,3 +617,7 @@ fun DeleteBookDialog(
         }
     )
 }
+
+/** Library filter chip text: "All", or a language name such as "Hindi · हिन्दी" for "hi". */
+internal fun languageFilterLabel(filter: String): String =
+    if (filter == "All") filter else ReadingLanguages.displayName(filter)
