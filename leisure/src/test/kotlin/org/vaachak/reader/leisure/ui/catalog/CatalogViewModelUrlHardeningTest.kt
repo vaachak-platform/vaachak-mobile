@@ -15,6 +15,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.vaachak.reader.core.data.repository.CatalogCredentialAction
 import org.vaachak.reader.core.data.repository.GutendexRepository
+import org.vaachak.reader.core.data.repository.WikisourceRepository
 import org.vaachak.reader.core.data.repository.LibraryRepository
 import org.vaachak.reader.core.data.repository.OpdsRepository
 import org.vaachak.reader.core.data.repository.SettingsRepository
@@ -38,7 +39,8 @@ class CatalogViewModelUrlHardeningTest {
         every { settings.isOfflineModeEnabled } returns flowOf(false)
         coEvery { repository.saveCatalog(any(), any(), any(), any(), any(), any()) } returns Result.success("Saved")
         return CatalogViewModel(repository, mockk<GutendexRepository>(relaxed = true), settings,
-            mockk<LibraryRepository>(relaxed = true), mockk<Application>(relaxed = true))
+            mockk<LibraryRepository>(relaxed = true), mockk<Application>(relaxed = true),
+            mockk<WikisourceRepository>(relaxed = true))
     }
 
     @Test fun addCatalog_defaultsBlankTitleAndForcesHttpsOpdsUrl() = runTest(mainDispatcherRule.dispatcher.scheduler) {

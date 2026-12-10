@@ -18,6 +18,24 @@ In **Settings → General**, use **Reader Profiles** and **Local Multi-User Mode
 
 PDF is not a supported Books import/reader format in v2.0.0. Do not rename PDF files to EPUB.
 
+### Books in Indian languages
+
+Leisure reads Hindi, Marathi, Sanskrit, Gujarati, Bengali, Tamil and Telugu EPUBs, as well as English.
+
+- **Language**: each book's language is read from the EPUB and checked against its text, so a Gujarati book tagged as English is still shown as Gujarati. Fix a wrong language (for example a Marathi or Sanskrit book tagged as Hindi) in reading settings under **Book language**. The library filter uses the same languages.
+- **Fonts**: choose **Noto Indic** in reading settings for the Noto fonts bundled with the app.
+- **Read aloud**: books are read in their own language. Sanskrit is read with a Hindi voice, or a Marathi voice if you pick one. If a voice is missing, Leisure offers to open Android's voice download screen. The voice you pick is remembered for that language.
+
+Most Indian-language ebooks online are scanned PDFs: pictures of pages, with no text that can reflow, be searched or be read aloud. Look for real Unicode text instead:
+
+| Source | Languages | How to get it |
+| --- | --- | --- |
+| Wikisource | All seven | In Leisure, open **Catalogs → Wikisource · Indian languages**, pick a language and search by title. Books download as EPUB from [WS-Export](https://ws-export.wmcloud.org/). |
+| [FreeTamilEbooks](https://freetamilebooks.com/) | Tamil | EPUBs under Creative Commons licences. Download, then import with **+**. |
+| [Project Madurai](https://www.projectmadurai.org/) | Tamil | Classic literature as Unicode HTML or PDF; convert the HTML to EPUB before importing. |
+
+EPUBs made with legacy fonts such as Kruti Dev or Shree-Lipi store Latin letters that only look Indic in that font. Leisure does not convert them; they show as Latin gibberish.
+
 ## 3. Comics and manga
 
 1. Open **Comics → folder**. Tap **+** to import CBZ or CBR archives, or **Import image folder** for an ordered folder of page images. Select accessible local files; the importer validates supported formats and bounded input.
