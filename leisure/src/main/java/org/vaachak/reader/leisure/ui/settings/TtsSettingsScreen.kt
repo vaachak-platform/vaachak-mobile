@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.vaachak.reader.core.domain.language.ReadingLanguages
 import org.vaachak.reader.leisure.ui.testability.Tid
 import org.vaachak.reader.leisure.ui.testability.TidScreen
 import org.vaachak.reader.leisure.ui.testability.tid
@@ -68,16 +69,14 @@ fun TtsSettingsScreen(
                 .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            // 1. LANGUAGE OVERRIDE (Full BCP-47 Tags)
+            // 1. LANGUAGE FOR BOOKS THAT DO NOT SAY WHICH LANGUAGE THEY ARE IN
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("LANGUAGE OVERRIDE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TtsFilterOption("Default", ttsSettings.language == "default") { viewModel.setTtsLanguage("default") }
-                    TtsFilterOption("English", ttsSettings.language == "en-US") { viewModel.setTtsLanguage("en-US") }
-                    TtsFilterOption("Hindi", ttsSettings.language == "hi-IN") { viewModel.setTtsLanguage("hi-IN") }
-                    TtsFilterOption("Gujarati", ttsSettings.language == "gu-IN") { viewModel.setTtsLanguage("gu-IN") }
-                    TtsFilterOption("Kutchi", ttsSettings.language == "gu-IN-kutchi") { viewModel.setTtsLanguage("gu-IN") }
-                }
+                Text("LANGUAGE FOR UNTAGGED BOOKS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    "Books read aloud in their own language. This is used only when a book's language is unknown.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                UntaggedBookLanguageOptions(ttsSettings.language) { viewModel.setTtsLanguage(it) }
             }
 
             HorizontalDivider()
@@ -140,5 +139,19 @@ fun TtsSettingsScreen(
             }
         }
     }
+    }
+}
+
+/** Read-aloud language for books that do not say their language: the device's, or one of ours. */
+@Composable
+internal fun UntaggedBookLanguageOptions(language: String, onSelect: (String) -> Unit) {
+    val selected = ReadingLanguages.normalize(language)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TtsFilterOption("Device", ReadingLanguages.isBookDefault(language)) {
+            onSelect(ReadingLanguages.BOOK_DEFAULT)
+        }
+        ReadingLanguages.supported.forEach { option ->
+            TtsFilterOption(option.englishName, selected == option.code) { onSelect(option.code) }
+        }
     }
 }

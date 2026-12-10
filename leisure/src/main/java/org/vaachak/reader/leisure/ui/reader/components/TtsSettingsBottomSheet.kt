@@ -23,6 +23,7 @@
 package org.vaachak.reader.leisure.ui.reader.components
 
 
+import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -67,6 +68,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -90,6 +92,19 @@ data class ParsedVoice(
     val label: String
 )
 
+/** The voice menu's only entry when no offline voice fits: it opens Android's voice installer. */
+@Composable
+internal fun NoOfflineVoiceItem(contentColor: Color, onClose: () -> Unit, onInstall: (Context) -> Unit) {
+    val context = LocalContext.current
+    DropdownMenuItem(
+        text = { Text("No offline voice. Install voices…", color = contentColor) },
+        onClick = {
+            onClose()
+            onInstall(context)
+        }
+    )
+}
+
 fun parseLocalVoice(voice: AndroidTtsEngine.Voice, index: Int): ParsedVoice? {
     val voiceId = voice.id.value
     // Reject cloud/network voices
@@ -102,7 +117,8 @@ fun parseLocalVoice(voice: AndroidTtsEngine.Voice, index: Int): ParsedVoice? {
             .setRegion(parts[1])
             .build()
 
-        ParsedVoice(voice, locale.displayCountry, "Voice $index")
+        // Group by language and country: every Indian-language voice has the country India.
+        ParsedVoice(voice, "${locale.displayLanguage} (${locale.displayCountry})", "Voice $index")
     } catch (e: Exception) {
         null
     }
@@ -317,10 +333,7 @@ fun TtsSettingsBottomSheet(
                                     }
                                 }
                                 if (groupedVoices.isEmpty()) {
-                                    DropdownMenuItem(
-                                        text = { Text("No offline voices", color = contentColor) },
-                                        onClick = { voiceExpanded = false }
-                                    )
+                                    NoOfflineVoiceItem(contentColor, { voiceExpanded = false }, viewModel::requestVoiceInstall)
                                 }
                             }
                         }
