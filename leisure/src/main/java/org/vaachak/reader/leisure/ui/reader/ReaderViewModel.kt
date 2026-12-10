@@ -746,7 +746,7 @@ class ReaderViewModel @Inject constructor(
     /**
      * Returns the stored language of [book], detecting it from [pub] when the library has none.
      * Books imported before detection existed are all stored as English, so those are checked
-     * again and corrected when their text is in an Indian script.
+     * again and corrected when their text is in an Indian script, unless the reader chose it.
      */
     private suspend fun resolveBookLanguage(
         book: BookEntity?,
@@ -754,10 +754,11 @@ class ReaderViewModel @Inject constructor(
         profileId: String
     ): String? {
         val stored = ReadingLanguages.normalize(book?.language)
-        if (pub == null || !BookLanguageDetector.canRedetect(stored)) return stored
+        val setByUser = book?.languageSetByUser == true
+        if (pub == null || !BookLanguageDetector.canRedetect(stored, setByUser)) return stored
         val detected = pub.detectLanguage() ?: return stored
         if (book != null && detected != stored) {
-            bookDao.updateLanguage(book.bookHash, profileId, detected)
+            bookDao.updateLanguage(book.bookHash, profileId, detected, setByUser = false)
         }
         return detected
     }
@@ -769,7 +770,7 @@ class ReaderViewModel @Inject constructor(
         _currentTtsVoice.value = null
         viewModelScope.launch {
             val bookHash = _currentBookHash.value ?: return@launch
-            bookDao.updateLanguage(bookHash, vaultRepository.activeVaultId.first(), language)
+            bookDao.updateLanguage(bookHash, vaultRepository.activeVaultId.first(), language, setByUser = true)
         }
     }
 

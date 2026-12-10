@@ -44,6 +44,6 @@ fun getDatabaseBuilder(): RoomDatabase.Builder<AppDatabase> {
 
     return Room.databaseBuilder<AppDatabase>(
         name = dbFilePath
-    ).addMigrations(OPDS_DRIVER_MIGRATION_2_3, OPDS_MIGRATION_3_4)
+    ).addMigrations(OPDS_DRIVER_MIGRATION_2_3, OPDS_MIGRATION_3_4, BOOK_LANGUAGE_MIGRATION_4_5)
         .setDriver(BundledSQLiteDriver())
 }

@@ -57,9 +57,10 @@ object BookLanguageDetector {
 
     /**
      * Whether a stored language may be replaced by detection. Books imported before
-     * detection existed were all stored as "en".
+     * detection existed were all stored as "en". A language the reader chose is never replaced.
      */
-    fun canRedetect(storedLanguage: String?): Boolean {
+    fun canRedetect(storedLanguage: String?, setByUser: Boolean = false): Boolean {
+        if (setByUser) return false
         val code = ReadingLanguages.normalize(storedLanguage)
         return code == null || code == ReadingLanguages.ENGLISH.code
     }

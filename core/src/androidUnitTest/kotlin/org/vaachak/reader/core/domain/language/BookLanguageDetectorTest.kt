@@ -74,6 +74,8 @@ class BookLanguageDetectorTest {
         assertTrue(BookLanguageDetector.canRedetect("und"))
         assertFalse(BookLanguageDetector.canRedetect("hi"))
         assertFalse(BookLanguageDetector.canRedetect("mr"))
+        assertFalse(BookLanguageDetector.canRedetect("en", setByUser = true))
+        assertFalse(BookLanguageDetector.canRedetect(null, setByUser = true))
     }
 
     @Test
