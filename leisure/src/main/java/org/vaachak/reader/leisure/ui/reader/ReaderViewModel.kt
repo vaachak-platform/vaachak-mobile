@@ -1309,7 +1309,7 @@ private data class TtsInputs(
 
 /** The language whose voice data is missing, when [state] is that read-aloud failure. */
 @OptIn(ExperimentalReadiumApi::class)
-internal fun missingVoiceLanguage(state: TtsNavigator.State): String? {
+internal fun missingVoiceLanguage(state: Any?): String? {
     val failure = state as? TtsNavigator.State.Failure ?: return null
     val engineError = failure.error as? TtsNavigator.Error.EngineError<*> ?: return null
     val missing = engineError.cause as? AndroidTtsEngine.Error.LanguageMissingData ?: return null
