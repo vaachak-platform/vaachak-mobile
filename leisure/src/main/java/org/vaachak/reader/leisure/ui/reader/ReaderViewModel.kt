@@ -1019,10 +1019,8 @@ class ReaderViewModel @Inject constructor(
                     _currentTtsLanguage,
                     _bookLanguage,
                     settingsRepo.ttsVoicesByLanguage
-                ) { prefs: TtsSettings, voice: AndroidTtsEngine.Voice?, lang: String, bookLang: String?,
-                    saved: Map<String, String> ->
-                    TtsInputs(prefs, voice, lang, bookLang, saved)
-                }.collect { inputs ->
+                    ::TtsInputs
+                ).collect { inputs ->
                     val newPrefs = readAloudPreferences(inputs, declaredLanguage())
                     navigator.submitPreferences(newPrefs)
 

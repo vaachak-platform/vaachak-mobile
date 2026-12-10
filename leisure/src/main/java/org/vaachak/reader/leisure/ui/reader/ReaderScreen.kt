@@ -2,6 +2,7 @@ package org.vaachak.reader.leisure.ui.reader
 
 // --- MAESTRO FIX 1: Import semantics ---
 import android.app.Activity
+import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.view.ActionMode
 import android.view.Menu
@@ -63,6 +64,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -103,6 +105,7 @@ import org.readium.r2.navigator.input.TapEvent
 import org.readium.r2.shared.ExperimentalReadiumApi
 import org.readium.r2.shared.publication.Locator
 import org.readium.r2.shared.util.AbsoluteUrl
+import kotlinx.coroutines.flow.StateFlow
 import org.vaachak.reader.core.domain.language.ReadingLanguages
 import org.vaachak.reader.core.domain.model.HighlightEntity
 import org.vaachak.reader.leisure.ui.reader.components.AiBottomSheet
@@ -143,7 +146,6 @@ fun ReaderScreen(
 
     val showReaderSettings by viewModel.showReaderSettings.collectAsState()
     val epubPreferences by viewModel.epubPreferences.collectAsState()
-    val missingVoiceLanguage by viewModel.ttsMissingVoiceLanguage.collectAsState()
 
     val showSearch by viewModel.showSearch.collectAsState()
     val bookSearchQuery by viewModel.bookSearchQuery.collectAsState()
@@ -532,13 +534,7 @@ fun ReaderScreen(
                     TagSelectorDialog(onTagSelected = { tag -> viewModel.saveHighlightWithTag(tag) }, onDismiss = { viewModel.dismissTagSelector() })
                 }
 
-                missingVoiceLanguage?.let { language ->
-                    MissingVoiceDialog(
-                        languageName = ReadingLanguages.displayName(language),
-                        onInstall = { viewModel.requestVoiceInstall(activity) },
-                        onDismiss = { viewModel.dismissMissingVoice() }
-                    )
-                }
+                MissingVoicePrompt(viewModel.ttsMissingVoiceLanguage, viewModel::requestVoiceInstall, viewModel::dismissMissingVoice)
 
                 if (showDeleteDialogId != null) {
                     AlertDialog(onDismissRequest = { showDeleteDialogId = null; viewModel.dismissRecap() }, title = { Text("Delete Highlight?") }, text = { Text("This action cannot be undone.") }, confirmButton = { TextButton(onClick = { viewModel.deleteHighlight(showDeleteDialogId!!); showDeleteDialogId = null }) { Text("Delete", color = Color.Red) } }, dismissButton = { TextButton(onClick = { showDeleteDialogId = null }) { Text("Cancel") } }, modifier = Modifier.zIndex(4f))
@@ -847,6 +843,18 @@ fun ChapterErrorOverlay(
             }
         }
     }
+}
+
+/** Shows [MissingVoiceDialog] while [language] names a language with no installed voice. */
+@Composable
+internal fun MissingVoicePrompt(
+    language: StateFlow<String?>,
+    onInstall: (Context) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val missing = language.collectAsState().value ?: return
+    val context = LocalContext.current
+    MissingVoiceDialog(ReadingLanguages.displayName(missing), onInstall = { onInstall(context) }, onDismiss = onDismiss)
 }
 
 /** Explains that Android has no voice data for a language, and offers to install it. */

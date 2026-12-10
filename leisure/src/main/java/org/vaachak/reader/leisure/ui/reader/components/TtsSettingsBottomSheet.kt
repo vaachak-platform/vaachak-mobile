@@ -23,6 +23,7 @@
 package org.vaachak.reader.leisure.ui.reader.components
 
 
+import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -90,6 +91,19 @@ data class ParsedVoice(
     val countryName: String,
     val label: String
 )
+
+/** The voice menu's only entry when no offline voice fits: it opens Android's voice installer. */
+@Composable
+internal fun NoOfflineVoiceItem(contentColor: Color, onClose: () -> Unit, onInstall: (Context) -> Unit) {
+    val context = LocalContext.current
+    DropdownMenuItem(
+        text = { Text("No offline voice. Install voices…", color = contentColor) },
+        onClick = {
+            onClose()
+            onInstall(context)
+        }
+    )
+}
 
 fun parseLocalVoice(voice: AndroidTtsEngine.Voice, index: Int): ParsedVoice? {
     val voiceId = voice.id.value
@@ -319,14 +333,7 @@ fun TtsSettingsBottomSheet(
                                     }
                                 }
                                 if (groupedVoices.isEmpty()) {
-                                    val context = LocalContext.current
-                                    DropdownMenuItem(
-                                        text = { Text("No offline voice. Install voices…", color = contentColor) },
-                                        onClick = {
-                                            voiceExpanded = false
-                                            viewModel.requestVoiceInstall(context)
-                                        }
-                                    )
+                                    NoOfflineVoiceItem(contentColor, { voiceExpanded = false }, viewModel::requestVoiceInstall)
                                 }
                             }
                         }
