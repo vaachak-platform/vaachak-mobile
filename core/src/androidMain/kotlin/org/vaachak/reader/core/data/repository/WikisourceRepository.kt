@@ -73,7 +73,7 @@ class WikisourceRepository internal constructor(
         } catch (_: Exception) {
             false
         } finally {
-            if (partial.exists()) partial.delete()
+            if (partial.exists() && !partial.delete()) partial.deleteOnExit()
         }
     }
 
