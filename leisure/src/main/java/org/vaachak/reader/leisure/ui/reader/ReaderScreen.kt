@@ -103,6 +103,7 @@ import org.readium.r2.navigator.input.TapEvent
 import org.readium.r2.shared.ExperimentalReadiumApi
 import org.readium.r2.shared.publication.Locator
 import org.readium.r2.shared.util.AbsoluteUrl
+import org.vaachak.reader.core.domain.language.ReadingLanguages
 import org.vaachak.reader.core.domain.model.HighlightEntity
 import org.vaachak.reader.leisure.ui.reader.components.AiBottomSheet
 import org.vaachak.reader.leisure.ui.reader.components.BookHighlightsOverlay
@@ -446,6 +447,7 @@ fun ReaderScreen(
                                     initialLocator = initialLocatorState,
                                     configuration = EpubNavigatorFragment.Configuration().apply {
                                         selectionActionModeCallback = aiSelectionCallback
+                                        IndicFonts.configure(this, ReadingLanguages.find(viewModel.bookLanguage.value)?.script)
                                     },
                                     listener = navListener
                                 ).instantiate(activity.classLoader, EpubNavigatorFragment::class.java.name) as EpubNavigatorFragment
