@@ -107,13 +107,21 @@ class ReadiumManager @Inject constructor(
      *
      * @return A BCP 47 primary language subtag, or null when it cannot be told.
      */
-    suspend fun detectLanguage(file: File): String? {
+    suspend fun detectLanguage(file: File): String? = readPublication(file) { it.detectLanguage() }
+
+    /** The first author an EPUB names, or null when it names none or cannot be opened. */
+    suspend fun readAuthor(file: File): String? = readPublication(file) { pub ->
+        pub.metadata.authors.firstOrNull()?.name?.trim()?.takeIf { it.isNotEmpty() }
+    }
+
+    /** Opens [file] apart from the reader's publication, applies [read], and closes it again. */
+    private suspend fun <T> readPublication(file: File, read: suspend (Publication) -> T?): T? {
         return try {
             val asset = assetRetriever.retrieve(file).getOrNull() ?: return null
             val pub = publicationOpener.open(asset, allowUserInteraction = false).getOrNull()
                 ?: return null
             try {
-                pub.detectLanguage()
+                read(pub)
             } finally {
                 pub.close()
             }

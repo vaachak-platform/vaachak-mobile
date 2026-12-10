@@ -21,6 +21,7 @@ import org.readium.r2.shared.publication.Link
 import org.readium.r2.shared.util.Try
 import org.readium.r2.shared.util.Url
 import org.vaachak.reader.core.data.repository.GutendexRepository
+import org.vaachak.reader.core.data.repository.WikisourceRepository
 import org.vaachak.reader.core.data.repository.LibraryRepository
 import org.vaachak.reader.core.data.repository.OpdsCatalogSession
 import org.vaachak.reader.core.data.repository.OpdsRepository
@@ -47,7 +48,7 @@ class CatalogViewModelSessionTest {
         every { settings.isOfflineModeEnabled } returns flowOf(false)
         coEvery { library.getLocalBookMap() } returns emptyMap()
         return CatalogViewModel(repository, mockk<GutendexRepository>(relaxed = true), settings,
-            library, mockk<Application>(relaxed = true))
+            library, mockk<Application>(relaxed = true), mockk<WikisourceRepository>(relaxed = true))
     }
 
     private fun data(name: String): ParseData {

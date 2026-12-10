@@ -12,6 +12,9 @@ import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** The author name catalogs use when they do not know one. */
+private const val UNKNOWN_AUTHOR = "Unknown"
+
 @Singleton
 class LibraryRepository @Inject constructor(
     private val bookDao: BookDao,
@@ -129,10 +132,14 @@ class LibraryRepository @Inject constructor(
             }
 
             val language = readiumManager.detectLanguage(bookFile)
+            // Catalogs that list no author (Wikisource search) leave it to the EPUB itself.
+            val bookAuthor = author.takeUnless { it.isBlank() || it == UNKNOWN_AUTHOR }
+                ?: readiumManager.readAuthor(bookFile)
+                ?: UNKNOWN_AUTHOR
 
             val newBook = BookEntity(
                 title = title,
-                author = author,
+                author = bookAuthor,
                 language = language,
                 localUri = platformHelper.getFileUriString(bookFile),
                 bookHash = bookHash,

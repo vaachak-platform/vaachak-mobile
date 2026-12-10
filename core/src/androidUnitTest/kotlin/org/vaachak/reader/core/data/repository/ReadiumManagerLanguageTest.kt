@@ -19,7 +19,7 @@ class ReadiumManagerLanguageTest {
 
     private val manager = ReadiumManager(ApplicationProvider.getApplicationContext())
 
-    private fun epub(directory: File, declaredLanguage: String, body: String): File {
+    private fun epub(directory: File, declaredLanguage: String, body: String, author: String? = null): File {
         val file = File(directory, "fixture.epub")
         ZipOutputStream(file.outputStream()).use { zip ->
             val mimetype = "application/epub+zip".toByteArray()
@@ -50,6 +50,7 @@ class ReadiumManagerLanguageTest {
                     <dc:identifier id="id">urn:uuid:fixture</dc:identifier>
                     <dc:title>Fixture</dc:title>
                     <dc:language>$declaredLanguage</dc:language>
+                    ${author?.let { "<dc:creator>$it</dc:creator>" } ?: ""}
                   </metadata>
                   <manifest><item id="c1" href="c1.xhtml" media-type="application/xhtml+xml"/></manifest>
                   <spine><itemref idref="c1"/></spine>
@@ -86,5 +87,18 @@ class ReadiumManagerLanguageTest {
     fun unreadableFileGivesNoLanguage() = withDirectory { directory ->
         val notAnEpub = File(directory, "broken.epub").apply { writeText("not a zip") }
         assertNull(manager.detectLanguage(notAnEpub))
+    }
+
+    @Test
+    fun readsTheAuthorAnEpubNames() = withDirectory { directory ->
+        val book = epub(directory, "hi", "गोदान प्रेमचंद का उपन्यास है।", author = "प्रेमचंद")
+        assertEquals("प्रेमचंद", manager.readAuthor(book))
+    }
+
+    @Test
+    fun noAuthorWhenTheEpubNamesNoneOrCannotBeRead() = withDirectory { directory ->
+        assertNull(manager.readAuthor(epub(directory, "hi", "पाठ")))
+        val notAnEpub = File(directory, "broken.epub").apply { writeText("not a zip") }
+        assertNull(manager.readAuthor(notAnEpub))
     }
 }
