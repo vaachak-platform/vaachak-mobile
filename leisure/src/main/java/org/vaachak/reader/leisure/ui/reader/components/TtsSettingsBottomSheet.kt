@@ -75,6 +75,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.readium.navigator.media.tts.android.AndroidTtsEngine
+import org.vaachak.reader.core.domain.language.ReadingLanguages
 import org.vaachak.reader.core.domain.model.TtsSettings
 import org.vaachak.reader.leisure.ui.reader.ReaderViewModel
 import org.vaachak.reader.leisure.ui.settings.TtsOptionChip
@@ -213,8 +214,11 @@ fun TtsSettingsBottomSheet(
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Language", style = MaterialTheme.typography.labelSmall, color = contentColor.copy(alpha = 0.7f))
                         var langExpanded by remember { mutableStateOf(false) }
-                        val languages = listOf("default" to "Default", "en" to "English", "hi" to "Hindi", "gu" to "Gujarati")
-                        val currentLangLabel = languages.find { it.first == currentLang }?.second ?: "Default"
+                        val bookLanguage by viewModel.bookLanguage.collectAsStateWithLifecycle()
+                        val bookLabel = bookLanguage?.let { "Book (${ReadingLanguages.displayName(it)})" } ?: "Book language"
+                        val languages = listOf("default" to bookLabel) +
+                            ReadingLanguages.supported.map { it.code to it.englishName }
+                        val currentLangLabel = languages.find { it.first == currentLang }?.second ?: bookLabel
 
                         Box {
                             OutlinedButton(

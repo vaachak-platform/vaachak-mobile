@@ -103,6 +103,27 @@ class ReadiumManager @Inject constructor(
     }
 
     /**
+     * Detects the language of a downloaded EPUB without replacing the open publication.
+     *
+     * @return A BCP 47 primary language subtag, or null when it cannot be told.
+     */
+    suspend fun detectLanguage(file: File): String? {
+        return try {
+            val asset = assetRetriever.retrieve(file).getOrNull() ?: return null
+            val pub = publicationOpener.open(asset, allowUserInteraction = false).getOrNull()
+                ?: return null
+            try {
+                pub.detectLanguage()
+            } finally {
+                pub.close()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    /**
      * Closes the currently open publication and releases resources.
      */
     fun closePublication() {
