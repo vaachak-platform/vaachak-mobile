@@ -1019,8 +1019,9 @@ class ReaderViewModel @Inject constructor(
                     _currentTtsLanguage,
                     _bookLanguage,
                     settingsRepo.ttsVoicesByLanguage
-                    ::TtsInputs
-                ).collect { inputs ->
+                ) { prefs, voice, language, bookLanguage, saved ->
+                    TtsInputs(prefs, voice, language, bookLanguage, saved)
+                }.collect { inputs ->
                     val newPrefs = readAloudPreferences(inputs, declaredLanguage())
                     navigator.submitPreferences(newPrefs)
 
