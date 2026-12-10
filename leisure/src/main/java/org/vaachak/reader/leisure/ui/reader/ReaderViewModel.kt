@@ -1,6 +1,7 @@
 package org.vaachak.reader.leisure.ui.reader
 
 import android.app.Application
+import android.content.Context
 import android.graphics.Color
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -84,9 +86,6 @@ class ReaderViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _currentTtsVoice = MutableStateFlow<AndroidTtsEngine.Voice?>(null)
-    val currentTtsVoiceId: StateFlow<String?> = _currentTtsVoice
-        .map { it?.id?.value }
-        .stateIn(viewModelScope, AppCoroutineConfig.whileSubscribed, null)
 
     private val _currentTtsLanguage = MutableStateFlow("default")
     val currentTtsLanguage = _currentTtsLanguage.asStateFlow()
@@ -94,6 +93,20 @@ class ReaderViewModel @Inject constructor(
     /** Language of the open book (BCP 47 primary subtag), from the library or detected on open. */
     private val _bookLanguage = MutableStateFlow<String?>(null)
     val bookLanguage: StateFlow<String?> = _bookLanguage.asStateFlow()
+
+    /** The voice in use: the one picked now, else the one saved for the speech language. */
+    val currentTtsVoiceId: StateFlow<String?> = combine(
+        _currentTtsVoice,
+        settingsRepo.ttsVoicesByLanguage,
+        _currentTtsLanguage,
+        _bookLanguage
+    ) { voice, saved, picker, book ->
+        voice?.id?.value ?: saved[ReadingLanguages.voiceLanguage(picker, book, Locale.getDefault().language)]
+    }.stateIn(viewModelScope, AppCoroutineConfig.whileSubscribed, null)
+
+    /** A speech language with no installed voice data, while the reader should be told. */
+    private val _ttsMissingVoiceLanguage = MutableStateFlow<String?>(null)
+    val ttsMissingVoiceLanguage: StateFlow<String?> = _ttsMissingVoiceLanguage.asStateFlow()
 
     val isEinkEnabled: StateFlow<Boolean> = settingsRepo.isEinkEnabled
         .stateIn(viewModelScope, AppCoroutineConfig.whileSubscribed, false)
@@ -354,6 +367,9 @@ class ReaderViewModel @Inject constructor(
             bookDao.updateLastRead(uri.toString(), profileId, System.currentTimeMillis())
             val book = bookDao.getBookByUri(uri.toString(), profileId)
             _currentBookHash.value = book?.bookHash
+            _currentTtsVoice.value = null
+            _currentTtsLanguage.value = book?.let { settingsRepo.ttsLanguageForBook(it.bookHash).firstOrNull() }
+                ?: ReadingLanguages.BOOK_DEFAULT
 
             val targetJson = pendingJumpLocator ?: book?.lastLocationJson
             val locator = targetJson?.let {
@@ -1001,21 +1017,23 @@ class ReaderViewModel @Inject constructor(
                     settingsRepo.ttsSettings,
                     _currentTtsVoice,
                     _currentTtsLanguage,
-                    _bookLanguage
-                ) { prefs: TtsSettings, voice: AndroidTtsEngine.Voice?, lang: String, bookLang: String? ->
-                    TtsInputs(prefs, voice, lang, bookLang)
-                }.collect { (prefs, voice, langCode, bookLang) ->
+                    _bookLanguage,
+                    settingsRepo.ttsVoicesByLanguage
+                ) { prefs: TtsSettings, voice: AndroidTtsEngine.Voice?, lang: String, bookLang: String?,
+                    saved: Map<String, String> ->
+                    TtsInputs(prefs, voice, lang, bookLang, saved)
+                }.collect { (prefs, voice, langCode, bookLang, savedVoices) ->
                     val activeLangObj = if (voice != null && ReadingLanguages.isBookDefault(langCode)) {
                         voice.language
                     } else {
-                        ReadingLanguages.speechOverride(langCode, bookLang, declaredLanguage())?.let { Language(it) }
+                        ReadingLanguages.speechOverride(langCode, bookLang, declaredLanguage(), prefs.language)
+                            ?.let { Language(it) }
                     }
 
-                    val voiceMap = if (voice != null && activeLangObj != null) {
-                        mapOf(activeLangObj to voice.id)
-                    } else {
-                        emptyMap()
-                    }
+                    val voiceMap = ReadingLanguages
+                        .preferredVoices(savedVoices, activeLangObj?.removeRegion()?.code, voice?.id?.value)
+                        .map { (language, voiceId) -> Language(language) to AndroidTtsEngine.Voice.Id(voiceId) }
+                        .toMap()
 
                     val newPrefs = AndroidTtsPreferences(
                         speed = prefs.defaultSpeed.toDouble(),
@@ -1040,6 +1058,7 @@ class ReaderViewModel @Inject constructor(
                     if (!isPlaying) {
                         _ttsDecoration.value = emptyList()
                     }
+                    missingVoiceLanguage(playback.state)?.let { _ttsMissingVoiceLanguage.value = it }
 
                     val currentMins = settingsRepo.ttsSettings.first().sleepTimerMinutes
                     manageSleepTimer(currentMins, isPlaying)
@@ -1246,22 +1265,37 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
+    /** Uses [voice] now, and remembers it for its language in every book of this vault. */
     fun setBookSpecificVoice(voice: AndroidTtsEngine.Voice) {
         _currentTtsVoice.value = voice
+        val language = ReadingLanguages.normalize(voice.language.code) ?: return
+        viewModelScope.launch { settingsRepo.setTtsVoiceForLanguage(language, voice.id.value) }
     }
 
+    /** Picks the read-aloud language for the open book and remembers it for that book. */
     fun setTtsLanguage(languageCode: String) {
+        _currentTtsVoice.value = null
+        _currentTtsLanguage.value = languageCode
         viewModelScope.launch {
-            _currentTtsVoice.value = null
-            _currentTtsLanguage.value = languageCode
+            val bookHash = _currentBookHash.value ?: return@launch
+            settingsRepo.setTtsLanguageForBook(bookHash, languageCode)
         }
     }
 
     fun getVoicesForLanguage(languageCode: String): List<Voice> {
         val nav = ttsNavigator ?: return emptyList()
-        val targetLangCode = ReadingLanguages.voiceLanguage(languageCode, _bookLanguage.value, Locale.getDefault().language)
+        val targets = ReadingLanguages.voiceLanguages(languageCode, _bookLanguage.value, Locale.getDefault().language)
+        return nav.voices.filter { voice -> targets.any { voice.language.code.startsWith(it) } }
+    }
 
-        return nav.voices.filter { it.language.code.startsWith(targetLangCode) }
+    fun dismissMissingVoice() {
+        _ttsMissingVoiceLanguage.value = null
+    }
+
+    /** Opens Android's screen for installing text-to-speech voice data. */
+    fun requestVoiceInstall(context: Context) {
+        _ttsMissingVoiceLanguage.value = null
+        AndroidTtsEngine.requestInstallVoice(context)
     }
 }
 
@@ -1269,5 +1303,15 @@ private data class TtsInputs(
     val prefs: TtsSettings,
     val voice: AndroidTtsEngine.Voice?,
     val languageCode: String,
-    val bookLanguage: String?
+    val bookLanguage: String?,
+    val savedVoices: Map<String, String>
 )
+
+/** The language whose voice data is missing, when [state] is that read-aloud failure. */
+@OptIn(ExperimentalReadiumApi::class)
+internal fun missingVoiceLanguage(state: TtsNavigator.State): String? {
+    val failure = state as? TtsNavigator.State.Failure ?: return null
+    val engineError = failure.error as? TtsNavigator.Error.EngineError<*> ?: return null
+    val missing = engineError.cause as? AndroidTtsEngine.Error.LanguageMissingData ?: return null
+    return ReadingLanguages.normalize(missing.language.code)
+}

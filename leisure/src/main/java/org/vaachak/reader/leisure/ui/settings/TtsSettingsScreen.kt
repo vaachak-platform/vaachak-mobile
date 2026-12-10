@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.vaachak.reader.core.domain.language.ReadingLanguages
 import org.vaachak.reader.leisure.ui.testability.Tid
 import org.vaachak.reader.leisure.ui.testability.TidScreen
 import org.vaachak.reader.leisure.ui.testability.tid
@@ -68,15 +69,23 @@ fun TtsSettingsScreen(
                 .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            // 1. LANGUAGE OVERRIDE (Full BCP-47 Tags)
+            // 1. LANGUAGE FOR BOOKS THAT DO NOT SAY WHICH LANGUAGE THEY ARE IN
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("LANGUAGE OVERRIDE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                Text("LANGUAGE FOR UNTAGGED BOOKS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    "Books read aloud in their own language. This is used only when a book's language is unknown.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                val selected = ReadingLanguages.normalize(ttsSettings.language)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TtsFilterOption("Default", ttsSettings.language == "default") { viewModel.setTtsLanguage("default") }
-                    TtsFilterOption("English", ttsSettings.language == "en-US") { viewModel.setTtsLanguage("en-US") }
-                    TtsFilterOption("Hindi", ttsSettings.language == "hi-IN") { viewModel.setTtsLanguage("hi-IN") }
-                    TtsFilterOption("Gujarati", ttsSettings.language == "gu-IN") { viewModel.setTtsLanguage("gu-IN") }
-                    TtsFilterOption("Kutchi", ttsSettings.language == "gu-IN-kutchi") { viewModel.setTtsLanguage("gu-IN") }
+                    TtsFilterOption("Device", ReadingLanguages.isBookDefault(ttsSettings.language)) {
+                        viewModel.setTtsLanguage(ReadingLanguages.BOOK_DEFAULT)
+                    }
+                    ReadingLanguages.supported.forEach { language ->
+                        TtsFilterOption(language.englishName, selected == language.code) {
+                            viewModel.setTtsLanguage(language.code)
+                        }
+                    }
                 }
             }
 

@@ -67,6 +67,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -102,7 +103,8 @@ fun parseLocalVoice(voice: AndroidTtsEngine.Voice, index: Int): ParsedVoice? {
             .setRegion(parts[1])
             .build()
 
-        ParsedVoice(voice, locale.displayCountry, "Voice $index")
+        // Group by language and country: every Indian-language voice has the country India.
+        ParsedVoice(voice, "${locale.displayLanguage} (${locale.displayCountry})", "Voice $index")
     } catch (e: Exception) {
         null
     }
@@ -317,9 +319,13 @@ fun TtsSettingsBottomSheet(
                                     }
                                 }
                                 if (groupedVoices.isEmpty()) {
+                                    val context = LocalContext.current
                                     DropdownMenuItem(
-                                        text = { Text("No offline voices", color = contentColor) },
-                                        onClick = { voiceExpanded = false }
+                                        text = { Text("No offline voice. Install voices…", color = contentColor) },
+                                        onClick = {
+                                            voiceExpanded = false
+                                            viewModel.requestVoiceInstall(context)
+                                        }
                                     )
                                 }
                             }

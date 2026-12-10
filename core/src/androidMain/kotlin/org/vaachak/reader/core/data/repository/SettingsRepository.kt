@@ -88,6 +88,8 @@ class SettingsRepository @Inject constructor(
         val TTS_BACKGROUND_PLAYBACK = booleanPreferencesKey("tts_background_playback")
         val TTS_SLEEP_TIMER = intPreferencesKey("tts_sleep_timer")
         val TTS_VOICE = stringPreferencesKey("tts_voice")
+        const val TTS_VOICE_FOR_LANGUAGE_PREFIX = "tts_voice_lang_"
+        const val TTS_LANGUAGE_FOR_BOOK_PREFIX = "tts_book_lang_"
 
         // --- COMIC READER SETTINGS (PER-VAULT) ---
         val COMIC_READING_DIRECTION = stringPreferencesKey("comic_reading_direction")
@@ -574,6 +576,27 @@ class SettingsRepository @Inject constructor(
     suspend fun setTtsLanguage(language: String) { editCurrentVault { it[TTS_LANGUAGE] = language } }
     suspend fun setTtsPitch(pitch: Float) { editCurrentVault { it[TTS_PITCH] = pitch } }
     suspend fun setTtsSleepTimer(minutes: Int) { editCurrentVault { it[TTS_SLEEP_TIMER] = minutes } }
+
+    /** Read-aloud voice chosen for each speech language (primary subtag to voice id), per vault. */
+    val ttsVoicesByLanguage: Flow<Map<String, String>> = vaultPreferencesFlow.map { prefs ->
+        prefs.asMap().mapNotNull { (key, value) ->
+            val language = key.name.removePrefix(TTS_VOICE_FOR_LANGUAGE_PREFIX)
+            if (language == key.name || value !is String) null else language to value
+        }.toMap()
+    }
+
+    suspend fun setTtsVoiceForLanguage(language: String, voiceId: String) {
+        editCurrentVault { it[stringPreferencesKey(TTS_VOICE_FOR_LANGUAGE_PREFIX + language)] = voiceId }
+    }
+
+    /** Read-aloud language picked for one book; "default" follows the book's language. */
+    fun ttsLanguageForBook(bookHash: String): Flow<String> = vaultPreferencesFlow.map { prefs ->
+        prefs[stringPreferencesKey(TTS_LANGUAGE_FOR_BOOK_PREFIX + bookHash)] ?: "default"
+    }
+
+    suspend fun setTtsLanguageForBook(bookHash: String, language: String) {
+        editCurrentVault { it[stringPreferencesKey(TTS_LANGUAGE_FOR_BOOK_PREFIX + bookHash)] = language }
+    }
 
     // Comic preferences are scoped to the active local vault, like book settings.
     val comicPreferences: Flow<ComicPreferences> = vaultPreferencesFlow.map { p ->

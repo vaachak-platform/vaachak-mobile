@@ -143,6 +143,7 @@ fun ReaderScreen(
 
     val showReaderSettings by viewModel.showReaderSettings.collectAsState()
     val epubPreferences by viewModel.epubPreferences.collectAsState()
+    val missingVoiceLanguage by viewModel.ttsMissingVoiceLanguage.collectAsState()
 
     val showSearch by viewModel.showSearch.collectAsState()
     val bookSearchQuery by viewModel.bookSearchQuery.collectAsState()
@@ -531,6 +532,14 @@ fun ReaderScreen(
                     TagSelectorDialog(onTagSelected = { tag -> viewModel.saveHighlightWithTag(tag) }, onDismiss = { viewModel.dismissTagSelector() })
                 }
 
+                missingVoiceLanguage?.let { language ->
+                    MissingVoiceDialog(
+                        languageName = ReadingLanguages.displayName(language),
+                        onInstall = { viewModel.requestVoiceInstall(activity) },
+                        onDismiss = { viewModel.dismissMissingVoice() }
+                    )
+                }
+
                 if (showDeleteDialogId != null) {
                     AlertDialog(onDismissRequest = { showDeleteDialogId = null; viewModel.dismissRecap() }, title = { Text("Delete Highlight?") }, text = { Text("This action cannot be undone.") }, confirmButton = { TextButton(onClick = { viewModel.deleteHighlight(showDeleteDialogId!!); showDeleteDialogId = null }) { Text("Delete", color = Color.Red) } }, dismissButton = { TextButton(onClick = { showDeleteDialogId = null }) { Text("Cancel") } }, modifier = Modifier.zIndex(4f))
                 }
@@ -838,4 +847,21 @@ fun ChapterErrorOverlay(
             }
         }
     }
+}
+
+/** Explains that Android has no voice data for a language, and offers to install it. */
+@Composable
+internal fun MissingVoiceDialog(languageName: String, onInstall: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("$languageName voice not installed") },
+        text = {
+            Text(
+                "Android has no offline voice for $languageName yet. Install its voice data in " +
+                    "Android's text-to-speech settings, then press play again."
+            )
+        },
+        confirmButton = { TextButton(onClick = onInstall) { Text("Install voice") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Not now") } }
+    )
 }

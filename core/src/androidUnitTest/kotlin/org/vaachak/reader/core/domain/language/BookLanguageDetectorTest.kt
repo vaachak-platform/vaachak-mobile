@@ -139,4 +139,31 @@ class BookLanguageDetectorTest {
         assertEquals(ReadingLanguages.TELUGU, ReadingLanguages.defaultFor(TextScript.TELUGU))
         assertEquals(ReadingLanguages.ENGLISH, ReadingLanguages.defaultFor(TextScript.LATIN))
     }
+
+    @Test
+    fun `settings language is used only for books of unknown language`() {
+        assertEquals("ta", ReadingLanguages.speechOverride("default", null, null, "ta-IN"))
+        assertEquals("hi", ReadingLanguages.speechOverride("default", "hi", "en", "ta"))
+        assertNull(ReadingLanguages.speechOverride("default", null, null, "default"))
+        assertNull(ReadingLanguages.speechOverride("default", null, "gu", "gu-IN"))
+    }
+
+    @Test
+    fun `Sanskrit lists Hindi and Marathi voices`() {
+        assertEquals(setOf("hi", "mr"), ReadingLanguages.voiceLanguages("default", "sa", "en"))
+        assertEquals(setOf("hi", "mr"), ReadingLanguages.voiceLanguages("sa", "en", "en"))
+        assertEquals(setOf("gu"), ReadingLanguages.voiceLanguages("default", "gu", "en"))
+        assertEquals(setOf("en"), ReadingLanguages.voiceLanguages(null, null, "en"))
+    }
+
+    @Test
+    fun `picked voice replaces the saved one for its language only`() {
+        val saved = mapOf("hi" to "hi-in-x-hia-local", "ta" to "ta-in-x-tag-local")
+        assertEquals(saved, ReadingLanguages.preferredVoices(saved, null, "x"))
+        assertEquals(saved, ReadingLanguages.preferredVoices(saved, "hi", null))
+        assertEquals(
+            mapOf("hi" to "hi-in-x-hid-local", "ta" to "ta-in-x-tag-local"),
+            ReadingLanguages.preferredVoices(saved, "hi-IN", "hi-in-x-hid-local")
+        )
+    }
 }

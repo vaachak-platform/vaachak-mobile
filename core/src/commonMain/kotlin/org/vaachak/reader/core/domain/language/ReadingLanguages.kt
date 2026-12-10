@@ -117,9 +117,16 @@ object ReadingLanguages {
      * Otherwise the book's language is forced only when the metadata disagrees with it, or
      * when it has no voice (Sanskrit), so mixed-language books keep their own tags.
      */
-    fun speechOverride(pickerCode: String?, bookLanguage: String?, declaredLanguage: String?): String? {
+    fun speechOverride(
+        pickerCode: String?,
+        bookLanguage: String?,
+        declaredLanguage: String?,
+        fallbackLanguage: String? = null
+    ): String? {
         if (!isBookDefault(pickerCode)) return speechLanguageFor(pickerCode)
-        val speech = speechLanguageFor(bookLanguage) ?: return null
+        // The Settings language applies only to books whose language is not known.
+        val language = bookLanguage ?: fallbackLanguage?.takeUnless { isBookDefault(it) }
+        val speech = speechLanguageFor(language) ?: return null
         return speech.takeIf { it != normalize(declaredLanguage) }
     }
 
@@ -127,5 +134,28 @@ object ReadingLanguages {
     fun voiceLanguage(pickerCode: String?, bookLanguage: String?, deviceLanguage: String): String {
         val chosen = if (isBookDefault(pickerCode)) bookLanguage else pickerCode
         return speechLanguageFor(chosen) ?: deviceLanguage
+    }
+
+    /**
+     * Every language whose voices suit the picked or book language. Sanskrit can be read with
+     * a Hindi or a Marathi voice; other languages use their own voices.
+     */
+    fun voiceLanguages(pickerCode: String?, bookLanguage: String?, deviceLanguage: String): Set<String> {
+        val chosen = normalize(if (isBookDefault(pickerCode)) bookLanguage else pickerCode)
+        return if (chosen == SANSKRIT.code) {
+            setOf(HINDI.code, MARATHI.code)
+        } else {
+            setOf(voiceLanguage(pickerCode, bookLanguage, deviceLanguage))
+        }
+    }
+
+    /**
+     * Voices to prefer, by speech language: those saved for each language, with the voice
+     * picked now taking the [activeLanguage]'s place.
+     */
+    fun preferredVoices(saved: Map<String, String>, activeLanguage: String?, pickedVoice: String?): Map<String, String> {
+        val active = normalize(activeLanguage)
+        if (active == null || pickedVoice == null) return saved
+        return saved + (active to pickedVoice)
     }
 }
