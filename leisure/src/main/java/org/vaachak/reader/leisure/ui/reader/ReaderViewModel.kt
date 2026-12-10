@@ -1022,30 +1022,13 @@ class ReaderViewModel @Inject constructor(
                 ) { prefs: TtsSettings, voice: AndroidTtsEngine.Voice?, lang: String, bookLang: String?,
                     saved: Map<String, String> ->
                     TtsInputs(prefs, voice, lang, bookLang, saved)
-                }.collect { (prefs, voice, langCode, bookLang, savedVoices) ->
-                    val activeLangObj = if (voice != null && ReadingLanguages.isBookDefault(langCode)) {
-                        voice.language
-                    } else {
-                        ReadingLanguages.speechOverride(langCode, bookLang, declaredLanguage(), prefs.language)
-                            ?.let { Language(it) }
-                    }
-
-                    val voiceMap = ReadingLanguages
-                        .preferredVoices(savedVoices, activeLangObj?.removeRegion()?.code, voice?.id?.value)
-                        .map { (language, voiceId) -> Language(language) to AndroidTtsEngine.Voice.Id(voiceId) }
-                        .toMap()
-
-                    val newPrefs = AndroidTtsPreferences(
-                        speed = prefs.defaultSpeed.toDouble(),
-                        pitch = prefs.pitch.toDouble(),
-                        language = activeLangObj,
-                        voices = voiceMap
-                    )
+                }.collect { inputs ->
+                    val newPrefs = readAloudPreferences(inputs, declaredLanguage())
                     navigator.submitPreferences(newPrefs)
 
                     val isPlaying = navigator.playback.value.playWhenReady &&
                             navigator.playback.value.state is TtsNavigator.State.Ready
-                    manageSleepTimer(prefs.sleepTimerMinutes, isPlaying)
+                    manageSleepTimer(inputs.prefs.sleepTimerMinutes, isPlaying)
                 }
             }
 
@@ -1284,8 +1267,10 @@ class ReaderViewModel @Inject constructor(
 
     fun getVoicesForLanguage(languageCode: String): List<Voice> {
         val nav = ttsNavigator ?: return emptyList()
-        val targets = ReadingLanguages.voiceLanguages(languageCode, _bookLanguage.value, Locale.getDefault().language)
-        return nav.voices.filter { voice -> targets.any { voice.language.code.startsWith(it) } }
+        return voicesFor(
+            nav.voices,
+            ReadingLanguages.voiceLanguages(languageCode, _bookLanguage.value, Locale.getDefault().language)
+        )
     }
 
     fun dismissMissingVoice() {
@@ -1299,7 +1284,7 @@ class ReaderViewModel @Inject constructor(
     }
 }
 
-private data class TtsInputs(
+internal data class TtsInputs(
     val prefs: TtsSettings,
     val voice: AndroidTtsEngine.Voice?,
     val languageCode: String,
@@ -1315,3 +1300,31 @@ internal fun missingVoiceLanguage(state: Any?): String? {
     val missing = engineError.cause as? AndroidTtsEngine.Error.LanguageMissingData ?: return null
     return ReadingLanguages.normalize(missing.language.code)
 }
+
+/** The read-aloud preferences for [inputs], for a book whose package declares [declaredLanguage]. */
+@OptIn(ExperimentalReadiumApi::class)
+internal fun readAloudPreferences(inputs: TtsInputs, declaredLanguage: String?): AndroidTtsPreferences {
+    val voice = inputs.voice
+    val language = if (voice != null && ReadingLanguages.isBookDefault(inputs.languageCode)) {
+        voice.language
+    } else {
+        ReadingLanguages
+            .speechOverride(inputs.languageCode, inputs.bookLanguage, declaredLanguage, inputs.prefs.language)
+            ?.let { Language(it) }
+    }
+    val voices = ReadingLanguages
+        .preferredVoices(inputs.savedVoices, language?.removeRegion()?.code, voice?.id?.value)
+        .map { (code, voiceId) -> Language(code) to AndroidTtsEngine.Voice.Id(voiceId) }
+        .toMap()
+    return AndroidTtsPreferences(
+        speed = inputs.prefs.defaultSpeed.toDouble(),
+        pitch = inputs.prefs.pitch.toDouble(),
+        language = language,
+        voices = voices
+    )
+}
+
+/** The [voices] that speak one of [languages], matched by language subtag. */
+@OptIn(ExperimentalReadiumApi::class)
+internal fun voicesFor(voices: Collection<Voice>, languages: Set<String>): List<Voice> =
+    voices.filter { voice -> languages.any { voice.language.code.startsWith(it) } }

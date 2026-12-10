@@ -76,17 +76,7 @@ fun TtsSettingsScreen(
                     "Books read aloud in their own language. This is used only when a book's language is unknown.",
                     style = MaterialTheme.typography.bodySmall
                 )
-                val selected = ReadingLanguages.normalize(ttsSettings.language)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TtsFilterOption("Device", ReadingLanguages.isBookDefault(ttsSettings.language)) {
-                        viewModel.setTtsLanguage(ReadingLanguages.BOOK_DEFAULT)
-                    }
-                    ReadingLanguages.supported.forEach { language ->
-                        TtsFilterOption(language.englishName, selected == language.code) {
-                            viewModel.setTtsLanguage(language.code)
-                        }
-                    }
-                }
+                UntaggedBookLanguageOptions(ttsSettings.language) { viewModel.setTtsLanguage(it) }
             }
 
             HorizontalDivider()
@@ -149,5 +139,19 @@ fun TtsSettingsScreen(
             }
         }
     }
+    }
+}
+
+/** Read-aloud language for books that do not say their language: the device's, or one of ours. */
+@Composable
+internal fun UntaggedBookLanguageOptions(language: String, onSelect: (String) -> Unit) {
+    val selected = ReadingLanguages.normalize(language)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TtsFilterOption("Device", ReadingLanguages.isBookDefault(language)) {
+            onSelect(ReadingLanguages.BOOK_DEFAULT)
+        }
+        ReadingLanguages.supported.forEach { option ->
+            TtsFilterOption(option.englishName, selected == option.code) { onSelect(option.code) }
+        }
     }
 }

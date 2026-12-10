@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -26,6 +27,8 @@ import org.readium.navigator.media.tts.android.AndroidTtsEngine
 import org.readium.r2.shared.ExperimentalReadiumApi
 import org.readium.r2.shared.util.Language
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.vaachak.reader.leisure.ui.reader.components.parseLocalVoice
 import org.vaachak.reader.core.common.AppCoroutineConfig
 import org.vaachak.reader.core.data.local.BookDao
 import org.vaachak.reader.core.data.repository.ReadiumManager
@@ -146,5 +149,75 @@ class ReaderReadAloudTest {
     fun missingVoicePromptCanBeDismissed() {
         vm.dismissMissingVoice()
         assertNull(vm.ttsMissingVoiceLanguage.value)
+    }
+
+    private fun voice(id: String, language: String) = AndroidTtsEngine.Voice(
+        id = AndroidTtsEngine.Voice.Id(id),
+        language = Language(language),
+        quality = AndroidTtsEngine.Voice.Quality.Normal,
+        requiresNetwork = false
+    )
+
+    private val ttsPrefs = TtsSettings(1.5f, true, "underline", "default", false, 0, 0.75f, "default")
+
+    @Test
+    fun readAloudSpeaksSanskritWithItsSavedHindiVoice() {
+        val prefs = readAloudPreferences(
+            TtsInputs(ttsPrefs, null, "default", "sa", mapOf("hi" to "hi-in-x-hia-local")),
+            declaredLanguage = "sa"
+        )
+        assertEquals("hi", prefs.language?.code)
+        assertEquals(1.5, prefs.speed)
+        assertEquals(0.75, prefs.pitch)
+        assertEquals(AndroidTtsEngine.Voice.Id("hi-in-x-hia-local"), prefs.voices?.get(Language("hi")))
+    }
+
+    @Test
+    fun aVoicePickedForTheBookLeadsItsLanguage() {
+        val picked = voice("ta-in-x-tag-local", "ta-IN")
+        val prefs = readAloudPreferences(
+            TtsInputs(ttsPrefs, picked, "default", "ta", mapOf("ta" to "ta-in-x-old-local")),
+            declaredLanguage = null
+        )
+        assertEquals(Language("ta-IN"), prefs.language)
+        assertEquals(AndroidTtsEngine.Voice.Id("ta-in-x-tag-local"), prefs.voices?.get(Language("ta")))
+    }
+
+    @Test
+    fun anUntaggedBookUsesTheChosenFallbackLanguage() {
+        val prefs = readAloudPreferences(
+            TtsInputs(ttsPrefs.copy(language = "bn"), null, "default", null, emptyMap()),
+            declaredLanguage = null
+        )
+        assertEquals("bn", prefs.language?.code)
+        assertTrue(prefs.voices.orEmpty().isEmpty())
+    }
+
+    @Test
+    fun voiceListMatchesEveryLanguageThatCanSpeakTheBook() {
+        val voices = listOf(
+            voice("hi-in-x-hia-local", "hi-IN"),
+            voice("mr-in-x-mrb-local", "mr-IN"),
+            voice("en-us-x-sfg-local", "en-US")
+        )
+        assertEquals(
+            listOf("hi-in-x-hia-local", "mr-in-x-mrb-local"),
+            voicesFor(voices, setOf("hi", "mr")).map { it.id.value }
+        )
+        assertTrue(vm.getVoicesForLanguage("ta").isEmpty())
+    }
+
+    @Test
+    fun installingAVoiceClosesThePrompt() {
+        vm.requestVoiceInstall(RuntimeEnvironment.getApplication())
+        assertNull(vm.ttsMissingVoiceLanguage.value)
+    }
+
+    @Test
+    fun voicesAreGroupedByLanguageAndCountry() {
+        val parsed = parseLocalVoice(voice("gu-in-x-guf-local", "gu-IN"), 2)
+        assertEquals("Gujarati (India)", parsed?.countryName)
+        assertEquals("Voice 2", parsed?.label)
+        assertNull(parseLocalVoice(voice("gu-in-x-guf-network", "gu-IN"), 3))
     }
 }
