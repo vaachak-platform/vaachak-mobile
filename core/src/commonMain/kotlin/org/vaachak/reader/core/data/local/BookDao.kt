@@ -87,6 +87,12 @@ interface BookDao {
     """)
     suspend fun updateProgressFromCloud(bookHash: String, profileId: String, progress: Double, cfiLocation: String, timestamp: Long)
 
+    @Query("""
+        UPDATE books SET language = :language, languageSetByUser = :setByUser
+        WHERE bookHash = :bookHash AND profileId = :profileId
+    """)
+    suspend fun updateLanguage(bookHash: String, profileId: String, language: String?, setByUser: Boolean)
+
     @Query("UPDATE books SET lastRead = :timestamp, updatedAt = :timestamp, isDirty = 1 WHERE localUri = :localUri AND profileId = :profileId")
     suspend fun updateLastRead(localUri: String, profileId: String, timestamp: Long = getCurrentTimeMillis())
 

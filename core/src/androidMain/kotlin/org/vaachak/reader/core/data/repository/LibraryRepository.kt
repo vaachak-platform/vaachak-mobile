@@ -72,6 +72,7 @@ class LibraryRepository @Inject constructor(
             }
 
             val author = publication.metadata.authors.firstOrNull()?.name?.toString() ?: "Unknown Author"
+            val language = publication.detectLanguage()
 
             var savedCoverPath: String? = null
             try {
@@ -90,7 +91,7 @@ class LibraryRepository @Inject constructor(
                 author = author,
                 localUri = uri.toString(),
                 seriesName = null,
-                language = "en",
+                language = language,
                 coverPath = savedCoverPath,
                 lastCfiLocation = null,
                 progress = 0.0,
@@ -127,9 +128,12 @@ class LibraryRepository @Inject constructor(
                 return@withContext Result.failure(Exception("Duplicate file detected in your library."))
             }
 
+            val language = readiumManager.detectLanguage(bookFile)
+
             val newBook = BookEntity(
                 title = title,
                 author = author,
+                language = language,
                 localUri = platformHelper.getFileUriString(bookFile),
                 bookHash = bookHash,
                 profileId = profileId, // <-- MULTI-TENANT PRIMARY KEY
