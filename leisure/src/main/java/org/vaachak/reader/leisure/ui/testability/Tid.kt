@@ -194,6 +194,7 @@ object Tid {
         const val themeSepia = "reader_settings_theme_sepia"
         const val fontSizeSlider = "reader_settings_font_size_slider"
         const val lineHeightSlider = "reader_settings_line_height_slider"
+        const val bookLanguage = "reader_settings_book_language"
 
         fun fontOption(fontName: String): String =
             "reader_settings_font_${fontName.asTidSegment()}"

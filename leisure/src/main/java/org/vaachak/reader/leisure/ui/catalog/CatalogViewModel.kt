@@ -52,6 +52,10 @@ import org.readium.r2.shared.util.mediatype.MediaType
 import org.vaachak.reader.core.data.repository.CatalogCredentialAction
 import org.vaachak.reader.core.data.repository.OpdsMigrationReport
 import org.vaachak.reader.core.data.repository.GutendexRepository
+import org.vaachak.reader.core.data.repository.WikisourceRepository
+import org.vaachak.reader.core.domain.catalog.WikisourceCatalog
+import org.vaachak.reader.core.domain.catalog.WikisourceResults
+import org.vaachak.reader.core.domain.catalog.WikisourceWork
 import org.vaachak.reader.core.data.repository.LibraryRepository
 import org.vaachak.reader.core.data.repository.OpdsCatalogSession
 import org.vaachak.reader.core.data.repository.OpdsRepository
@@ -86,7 +90,8 @@ class CatalogViewModel @Inject constructor(
     private val gutendexRepository: GutendexRepository,
     private val settingsRepo: SettingsRepository,
     private val libraryRepository: LibraryRepository,
-    private val application: Application
+    private val application: Application,
+    private val wikisourceRepository: WikisourceRepository
 ) : ViewModel() {
 
     // --- STATE FLOWS ---
@@ -115,6 +120,11 @@ class CatalogViewModel @Inject constructor(
     private var currentContextUrl: String? = null
     private var catalogSession: OpdsCatalogSession? = null
     private var isGutendexSession = false
+    private var isWikisourceSession = false
+
+    /** The Wikisource language being searched, or null outside a Wikisource language page. */
+    private val _wikisourceLanguage = MutableStateFlow<String?>(null)
+    val wikisourceLanguage = _wikisourceLanguage.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -129,6 +139,8 @@ class CatalogViewModel @Inject constructor(
         catalogSession = null
         currentContextUrl = null
         isGutendexSession = false
+        isWikisourceSession = false
+        _wikisourceLanguage.value = null
         _feedItems.value = emptyList()
         viewModelScope.launch {
             if (catalogSession != null) return@launch
@@ -142,7 +154,7 @@ class CatalogViewModel @Inject constructor(
             if (catalogSession != null) return@launch
             _feedItems.value = feeds.map {
                 CatalogItem.Server(it.title, it.url, it)
-            }
+            } + CatalogItem.Server(WikisourceCatalog.TITLE, WikisourceCatalog.CATALOG_URL, WIKISOURCE_ENTRY)
             _isLoading.value = false
         }
     }
@@ -155,6 +167,8 @@ class CatalogViewModel @Inject constructor(
             is CatalogItem.Folder -> {
                 if (isGutendexSession) {
                     loadGutendexFeed(item.url, item.title, isPagination = false)
+                } else if (isWikisourceSession) {
+                    loadWikisourceFeed(item.url, item.title)
                 } else {
                     loadFeed(item.url, item.title, addToHistory = true)
                 }
@@ -180,9 +194,13 @@ class CatalogViewModel @Inject constructor(
         _isLoading.value = false
 
         isGutendexSession = isPublicGutendex(feed)
+        isWikisourceSession = isWikisourceEntry(feed)
+        _wikisourceLanguage.value = null
 
         if (isGutendexSession) {
             loadGutendexRoot()
+        } else if (isWikisourceSession) {
+            loadWikisourceRoot()
         } else {
             loadFeed(feed.url, "Home", addToHistory = true)
         }
@@ -194,6 +212,8 @@ class CatalogViewModel @Inject constructor(
         }) return
         if (isGutendexSession) {
             loadGutendexFeed(url, null, isPagination = true)
+        } else if (isWikisourceSession) {
+            loadWikisourceFeed(url, null, isPagination = true)
         } else {
             loadFeed(url, null, addToHistory = false)
         }
@@ -218,6 +238,8 @@ class CatalogViewModel @Inject constructor(
         val previous = historyStack.last()
         if (isGutendexSession) {
             loadGutendexFeed(previous.first, previous.second, isPagination = false, addToHistory = false)
+        } else if (isWikisourceSession) {
+            reloadWikisource(previous)
         } else {
             loadFeed(previous.first, previous.second, addToHistory = false)
         }
@@ -232,6 +254,8 @@ class CatalogViewModel @Inject constructor(
         if (isGutendexSession) {
             if (index == 0) loadGutendexRoot(addToHistory = false)
             else loadGutendexFeed(target.first, target.second, isPagination = false, addToHistory = false)
+        } else if (isWikisourceSession) {
+            reloadWikisource(target)
         } else {
             loadFeed(target.first, target.second, addToHistory = false)
         }
@@ -302,12 +326,12 @@ class CatalogViewModel @Inject constructor(
             result.onSuccess { response ->
                 val items = mutableListOf<CatalogItem>()
                 response.results.forEach { gBook ->
-                    val epubLink = gBook.formats.entries.firstOrNull { it.key.contains("application/epub+zip") }?.value
+                    val epubLink = gBook.formats.entries.firstOrNull { it.key.contains(EPUB_MEDIA_TYPE) }?.value
                     val coverLink = gBook.formats.entries.firstOrNull { it.key.contains("image/jpeg") }?.value
 
                     if (epubLink != null) {
                         val epubUrl = Url(epubLink)
-                        val epubType = MediaType("application/epub+zip")
+                        val epubType = MediaType(EPUB_MEDIA_TYPE)
                         val coverUrl = if (coverLink != null) Url(coverLink) else null
                         val coverType = MediaType("image/jpeg")
 
@@ -345,6 +369,76 @@ class CatalogViewModel @Inject constructor(
             }
             if (catalogSession === session) _isLoading.value = false
         }
+    }
+
+    // --- WIKISOURCE LOGIC ---
+
+    /** Searches the open Wikisource language for [query], replacing the results shown. */
+    fun searchWikisource(query: String) {
+        val language = _wikisourceLanguage.value ?: return
+        if (!isWikisourceSession || query.isBlank()) return
+        loadWikisourceFeed(WikisourceCatalog.searchUrl(language, query), null, isPagination = true)
+    }
+
+    private fun loadWikisourceRoot(addToHistory: Boolean = true) {
+        if (addToHistory) {
+            historyStack.clear()
+            historyStack.addLast(WIKISOURCE_ROOT to "Languages")
+        }
+        updateBreadcrumbs()
+        _wikisourceLanguage.value = null
+        _feedItems.value = WikisourceCatalog.languages.map {
+            CatalogItem.Folder(it.label, WIKISOURCE_LANGUAGE_PREFIX + it.code)
+        }
+    }
+
+    private fun reloadWikisource(entry: Pair<String, String>) {
+        if (entry.first == WIKISOURCE_ROOT) loadWikisourceRoot(addToHistory = false)
+        else loadWikisourceFeed(entry.first, entry.second, addToHistory = false)
+    }
+
+    /** Opens a language page (no results until a search) or runs a search URL. */
+    private fun loadWikisourceFeed(
+        url: String,
+        title: String?,
+        isPagination: Boolean = false,
+        addToHistory: Boolean = true
+    ) {
+        val session = catalogSession ?: return
+        val language = if (url.startsWith(WIKISOURCE_LANGUAGE_PREFIX)) url.removePrefix(WIKISOURCE_LANGUAGE_PREFIX) else null
+        val search = WikisourceCatalog.searchOf(url)
+        if (!WikisourceCatalog.isSupported(language ?: search?.first)) return
+        recordWikisourceVisit(url, title, isPagination, addToHistory)
+        _wikisourceLanguage.value = language ?: search?.first
+        if (search == null) {
+            _feedItems.value = emptyList()
+            return
+        }
+        viewModelScope.launch {
+            if (catalogSession !== session) return@launch
+            _isLoading.value = true
+            val localBookMap = libraryRepository.getLocalBookMap()
+            val result = wikisourceRepository.search(url)
+            if (catalogSession !== session) return@launch
+            result.onSuccess { page ->
+                _feedItems.value = wikisourceItems(search.first, search.second, page, localBookMap)
+            }.onFailure {
+                if (addToHistory && !isPagination) rollbackBreadcrumb()
+                _uiEvent.send(CatalogUiEvent.ShowSnackbar("Failed to load: ${it.message}"))
+            }
+            _isLoading.value = false
+        }
+    }
+
+    /** A language page or search takes the breadcrumb's last place when paging, else a new one. */
+    private fun recordWikisourceVisit(url: String, title: String?, isPagination: Boolean, addToHistory: Boolean) {
+        if (isPagination && historyStack.isNotEmpty()) {
+            val current = historyStack.removeLast()
+            historyStack.addLast(url to current.second)
+        } else if (addToHistory) {
+            historyStack.addLast(url to (title ?: "Section"))
+        }
+        updateBreadcrumbs()
     }
 
     // --- OPDS LOGIC ---
@@ -428,6 +522,7 @@ class CatalogViewModel @Inject constructor(
         if (_feedItems.value.filterIsInstance<CatalogItem.Book>().none { it.publication === publication }) return
         val session = catalogSession ?: return
         val gutendex = isGutendexSession
+        val wikisource = isWikisourceSession
         viewModelScope.launch {
             if (catalogSession !== session) return@launch
             val title = publication.metadata.title ?: "Unknown"
@@ -454,6 +549,8 @@ class CatalogViewModel @Inject constructor(
             val downloadUrl = link.href.toString()
             val success = if (gutendex) {
                 gutendexRepository.downloadBook(downloadUrl, bookFile)
+            } else if (wikisource) {
+                wikisourceRepository.downloadBook(downloadUrl, bookFile)
             } else {
                 opdsRepository.downloadPublication(downloadUrl, bookFile, session.catalogUrl, session)
             }
@@ -465,7 +562,7 @@ class CatalogViewModel @Inject constructor(
                 }
 
                 var savedCover: File? = null
-                if (coverUrl != null) {
+                if (coverUrl != null && !wikisource) {
                     if (gutendex) {
                         if (gutendexRepository.downloadBook(coverUrl, coverFile)) savedCover = coverFile
                     } else {
@@ -479,6 +576,8 @@ class CatalogViewModel @Inject constructor(
                 val currentBreadcrumb = breadcrumbs.value.lastOrNull()
                 if (gutendex) {
                     loadGutendexFeed(currentBreadcrumb?.first ?: currentContextUrl, currentBreadcrumb?.second, isPagination = false, addToHistory = false)
+                } else if (wikisource) {
+                    currentBreadcrumb?.let { reloadWikisource(it) }
                 } else {
                     loadFeed(currentContextUrl ?: "", null, addToHistory = false)
                 }
@@ -510,6 +609,48 @@ class CatalogViewModel @Inject constructor(
         opdsRepository.migrateLegacyCredentials()
     }
 
+}
+
+private const val EPUB_MEDIA_TYPE = "application/epub+zip"
+private const val WIKISOURCE_ROOT = ""
+private const val WIKISOURCE_LANGUAGE_PREFIX = "wikisource:"
+
+/** The built-in Wikisource entry; it is never stored, so it has no row id or credentials. */
+internal val WIKISOURCE_ENTRY =
+    OpdsEntity(title = WikisourceCatalog.TITLE, url = WikisourceCatalog.CATALOG_URL, isPredefined = true)
+
+internal fun isWikisourceEntry(feed: OpdsEntity): Boolean = feed === WIKISOURCE_ENTRY
+
+/** A Wikisource work as a catalog book whose only link is its WS-Export EPUB. */
+internal fun wikisourceBook(work: WikisourceWork, localBookMap: Map<String, String>): CatalogItem.Book {
+    val source = WikisourceCatalog.languages.first { it.code == work.language }
+    val manifest = Manifest(
+        metadata = Metadata(localizedTitle = LocalizedString(work.title), languages = listOf(work.language)),
+        links = listOf(Link(href = requireNotNull(Url(work.epubUrl)), mediaType = MediaType(EPUB_MEDIA_TYPE)))
+    )
+    return CatalogItem.Book(
+        title = work.title,
+        author = "${source.englishName} Wikisource",
+        imageUrl = null,
+        format = "EPUB",
+        publication = Publication(manifest = manifest),
+        existingBookUri = localBookMap[work.title]
+    )
+}
+
+/** A page of Wikisource results as books, then paging links when there are other pages. */
+internal fun wikisourceItems(
+    language: String,
+    query: String,
+    page: WikisourceResults,
+    localBookMap: Map<String, String>
+): List<CatalogItem> {
+    val books: List<CatalogItem> = page.works.map { wikisourceBook(it, localBookMap) }
+    if (page.nextOffset == null && page.previousOffset == null) return books
+    return books + CatalogItem.Pagination(
+        page.nextOffset?.let { WikisourceCatalog.searchUrl(language, query, it) },
+        page.previousOffset?.let { WikisourceCatalog.searchUrl(language, query, it) }
+    )
 }
 
 /** Only the known anonymous public API may bypass OPDS session authentication. */

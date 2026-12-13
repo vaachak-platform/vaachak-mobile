@@ -23,6 +23,8 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -39,8 +41,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
@@ -52,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.readium.r2.navigator.epub.EpubPreferences
 import org.readium.r2.navigator.preferences.Theme
+import org.vaachak.reader.core.domain.language.ReadingLanguages
 import org.vaachak.reader.leisure.ui.reader.ReaderViewModel
 import org.vaachak.reader.leisure.ui.settings.AlignmentOption
 import org.vaachak.reader.leisure.ui.settings.CompactSettingsToggle
@@ -92,6 +97,7 @@ fun ReaderSettingsSheet(
     // 1. Live Data Sources
     val prefs by viewModel.epubPreferences.collectAsState()
     val isAiEnabled by viewModel.isAiEnabled.collectAsState()
+    val bookLanguage by viewModel.bookLanguage.collectAsState()
 
     // 2. UI State
     val isPublisherStyles = prefs.publisherStyles ?: true
@@ -167,6 +173,17 @@ fun ReaderSettingsSheet(
                     modifier = Modifier.weight(1f).tid(Tid.ReaderSettings.togglePublisherStyles)
                 )
             }
+
+            BookLanguageRow(
+                languageCode = bookLanguage,
+                contentColor = contentColor,
+                containerColor = containerColor,
+                onLanguageSelected = { viewModel.setBookLanguage(it) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .tid(Tid.ReaderSettings.bookLanguage)
+            )
 
             HorizontalDivider(color = Color.Gray.copy(alpha = 0.1f))
 
@@ -522,6 +539,63 @@ fun LayoutPreviewCard(
                 textAlign = textAlign,
                 letterSpacing= (letterSpacing * fontSize).sp
             )
+        }
+    }
+}
+
+/**
+ * The open book's language. It is detected on import and can be corrected here, for example
+ * for a Marathi or Sanskrit book that its metadata calls Hindi or English. It applies even
+ * with publisher styles on, because it changes how text is shaped and read aloud, not styling.
+ */
+@Composable
+internal fun BookLanguageRow(
+    languageCode: String?,
+    contentColor: Color,
+    containerColor: Color,
+    onLanguageSelected: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val currentLabel = languageCode?.let { ReadingLanguages.displayName(it) } ?: "Not set"
+
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text("Book language", fontWeight = FontWeight.Bold, color = contentColor)
+            Text(
+                "Used for text shaping, read-aloud and TalkBack",
+                style = MaterialTheme.typography.bodySmall,
+                color = contentColor.copy(alpha = 0.7f)
+            )
+        }
+        Box {
+            OutlinedButton(
+                onClick = { expanded = true },
+                modifier = Modifier.semantics(mergeDescendants = true) {
+                    contentDescription = "Book language: $currentLabel"
+                }
+            ) {
+                Text(currentLabel, color = contentColor, maxLines = 1)
+            }
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                containerColor = containerColor
+            ) {
+                ReadingLanguages.supported.forEach { language ->
+                    DropdownMenuItem(
+                        text = { Text(language.label, color = contentColor) },
+                        onClick = {
+                            expanded = false
+                            onLanguageSelected(language.code)
+                        }
+                    )
+                }
+            }
         }
     }
 }

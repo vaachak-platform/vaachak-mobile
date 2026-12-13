@@ -28,6 +28,9 @@ data class BookEntity(
     // UI Grouping Fields (New)
     val seriesName: String? = null,
     val language: String? = "en", // e.g., "en", "gu"
+    // True when the reader chose the language, so detection must not replace it.
+    @ColumnInfo(defaultValue = "0")
+    val languageSetByUser: Boolean = false,
 
     // Local Device File Pointer (Can be null if synced but not downloaded yet)
     val localUri: String? = null,

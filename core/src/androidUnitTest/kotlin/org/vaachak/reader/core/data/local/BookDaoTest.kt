@@ -53,6 +53,21 @@ class BookDaoTest : BaseDaoTest() {
     }
 
     @Test
+    fun `updateLanguage stores the language and who chose it for one profile only`() = runTest {
+        dao.insertBook(createDummyBook(hash = "hash1", profileId = profile1))
+        dao.insertBook(createDummyBook(hash = "hash1", profileId = profile2))
+
+        dao.updateLanguage("hash1", profile1, "mr", setByUser = true)
+
+        val updated = dao.getBookByHash("hash1", profile1)
+        assertEquals("mr", updated?.language)
+        assertTrue(updated?.languageSetByUser == true)
+        val other = dao.getBookByHash("hash1", profile2)
+        assertEquals("en", other?.language)
+        assertFalse(other?.languageSetByUser == true)
+    }
+
+    @Test
     fun `isBookExists returns true only for exact title and profile match`() = runTest {
         val book = createDummyBook(hash = "hash1", profileId = profile1, title = "The Martian")
         dao.insertBook(book)

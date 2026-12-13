@@ -32,6 +32,7 @@ import org.robolectric.annotation.Config
 import org.vaachak.reader.core.data.remote.dto.GutendexBook
 import org.vaachak.reader.core.data.remote.dto.GutendexResponse
 import org.vaachak.reader.core.data.repository.GutendexRepository
+import org.vaachak.reader.core.data.repository.WikisourceRepository
 import org.vaachak.reader.core.data.repository.LibraryRepository
 import org.vaachak.reader.core.data.repository.OpdsCatalogSession
 import org.vaachak.reader.core.data.repository.OpdsRepository
@@ -56,6 +57,7 @@ class CatalogViewModelSessionCoverageTest {
     private val publicFeed = OpdsEntity(id = 3, title = "Public", url = gutUrl)
     private val repository = mockk<OpdsRepository>()
     private val gutendex = mockk<GutendexRepository>()
+    private val wikisource = mockk<WikisourceRepository>()
     private val settings = mockk<SettingsRepository>()
     private val library = mockk<LibraryRepository>()
 
@@ -69,7 +71,7 @@ class CatalogViewModelSessionCoverageTest {
         coEvery { library.addDownloadedBook(any(), any(), any(), any()) } returns Result.success("fixture-uri")
         val application = mockk<Application>()
         every { application.filesDir } returns temporaryFolder.root
-        return CatalogViewModel(repository, gutendex, settings, library, application)
+        return CatalogViewModel(repository, gutendex, settings, library, application, wikisource)
     }
 
     private fun data(name: String, publications: List<Publication> = emptyList()): ParseData {

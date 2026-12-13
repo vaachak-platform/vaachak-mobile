@@ -14,6 +14,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import org.vaachak.reader.core.data.local.AppDatabase
+import org.vaachak.reader.core.data.local.BOOK_LANGUAGE_MIGRATION_4_5
 import org.vaachak.reader.core.data.local.BookDao
 import org.vaachak.reader.core.data.local.HighlightDao
 import org.vaachak.reader.core.data.local.OpdsDao
@@ -47,7 +48,7 @@ object DatabaseModule {
     @Singleton
     fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase {
         return getDatabaseBuilder(context)
-            .addMigrations(MIGRATION_2_3, OPDS_MIGRATION_3_4)
+            .addMigrations(MIGRATION_2_3, OPDS_MIGRATION_3_4, BOOK_LANGUAGE_MIGRATION_4_5)
             .setDriver(BundledSQLiteDriver())
             .build()
     }

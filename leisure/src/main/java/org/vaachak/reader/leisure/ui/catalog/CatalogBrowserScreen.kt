@@ -42,6 +42,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
@@ -51,6 +53,7 @@ import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -62,6 +65,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
@@ -74,7 +78,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -84,12 +91,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import org.vaachak.reader.core.domain.language.ReadingLanguages
 import org.vaachak.reader.leisure.ui.reader.components.VaachakHeader
 import org.vaachak.reader.leisure.ui.testability.Tid
 import org.vaachak.reader.leisure.ui.testability.TidScreen
@@ -111,6 +120,7 @@ fun CatalogBrowserScreen(
     val isOffline by viewModel.isOfflineMode.collectAsStateWithLifecycle()
 
     val breadcrumbs by viewModel.breadcrumbs.collectAsStateWithLifecycle()
+    val wikisourceLanguage by viewModel.wikisourceLanguage.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
     val paginationItem = feedItems.filterIsInstance<CatalogItem.Pagination>().firstOrNull()
@@ -165,6 +175,13 @@ fun CatalogBrowserScreen(
                         )
                     }
 
+                    if (!isOffline && wikisourceLanguage != null) {
+                        WikisourceSearchBar(
+                            languageName = ReadingLanguages.displayName(wikisourceLanguage),
+                            onSearch = viewModel::searchWikisource
+                        )
+                    }
+
                     if (paginationItem != null) {
                         CatalogPaginationItem(
                             item = paginationItem,
@@ -209,6 +226,9 @@ fun CatalogBrowserScreen(
                 when {
                     isOffline -> OfflinePlaceholder(isEink)
                     isLoading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center), color = if(isEink) Color.Black else MaterialTheme.colorScheme.primary)
+                    feedItems.isEmpty() && wikisourceLanguage != null -> WikisourceSearchHint(
+                        ReadingLanguages.displayName(wikisourceLanguage), contentColor, Modifier.align(Alignment.Center)
+                    )
                     feedItems.isEmpty() -> {
                         Column(modifier = Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(Icons.Default.CloudOff, contentDescription = "No items found", Modifier.size(64.dp), tint = Color.Gray)
@@ -528,4 +548,34 @@ fun OfflinePlaceholder(isEink: Boolean) {
         Text("You are in Offline Mode", style = MaterialTheme.typography.titleMedium, color = if(isEink) Color.Black else MaterialTheme.colorScheme.onBackground)
         Text("Disable Offline Mode in Settings to browse catalogs.", style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
     }
+}
+
+/** Search box for one language's Wikisource; searches on the keyboard's search key or the icon. */
+@Composable
+internal fun WikisourceSearchBar(languageName: String, onSearch: (String) -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
+    OutlinedTextField(
+        value = query,
+        onValueChange = { query = it },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+        singleLine = true,
+        label = { Text("Search $languageName Wikisource") },
+        trailingIcon = {
+            IconButton(onClick = { onSearch(query) }) {
+                Icon(Icons.Default.Search, contentDescription = "Search")
+            }
+        },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { onSearch(query) })
+    )
+}
+
+/** What a Wikisource language page shows before its first search. */
+@Composable
+internal fun WikisourceSearchHint(languageName: String, color: Color, modifier: Modifier = Modifier) {
+    Text(
+        "Search $languageName Wikisource by title. Books download as EPUB from WS-Export.",
+        modifier = modifier.padding(24.dp),
+        color = color
+    )
 }

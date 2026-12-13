@@ -23,6 +23,7 @@
 package org.vaachak.reader.leisure.ui.reader.components
 
 
+import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -67,6 +68,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -75,6 +77,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.readium.navigator.media.tts.android.AndroidTtsEngine
+import org.vaachak.reader.core.domain.language.ReadingLanguages
 import org.vaachak.reader.core.domain.model.TtsSettings
 import org.vaachak.reader.leisure.ui.reader.ReaderViewModel
 import org.vaachak.reader.leisure.ui.settings.TtsOptionChip
@@ -89,6 +92,19 @@ data class ParsedVoice(
     val label: String
 )
 
+/** The voice menu's only entry when no offline voice fits: it opens Android's voice installer. */
+@Composable
+internal fun NoOfflineVoiceItem(contentColor: Color, onClose: () -> Unit, onInstall: (Context) -> Unit) {
+    val context = LocalContext.current
+    DropdownMenuItem(
+        text = { Text("No offline voice. Install voices…", color = contentColor) },
+        onClick = {
+            onClose()
+            onInstall(context)
+        }
+    )
+}
+
 fun parseLocalVoice(voice: AndroidTtsEngine.Voice, index: Int): ParsedVoice? {
     val voiceId = voice.id.value
     // Reject cloud/network voices
@@ -101,11 +117,23 @@ fun parseLocalVoice(voice: AndroidTtsEngine.Voice, index: Int): ParsedVoice? {
             .setRegion(parts[1])
             .build()
 
-        ParsedVoice(voice, locale.displayCountry, "Voice $index")
+        // Group by language and country: every Indian-language voice has the country India.
+        ParsedVoice(voice, "${locale.displayLanguage} (${locale.displayCountry})", "Voice $index")
     } catch (e: Exception) {
         null
     }
 }
+/** Read-aloud language choices: the book's own language first, then every supported language. */
+internal fun ttsLanguageOptions(bookLanguage: String?): List<Pair<String, String>> {
+    val bookLabel = bookLanguage?.let { "Book (${ReadingLanguages.displayName(it)})" } ?: "Book language"
+    return listOf(ReadingLanguages.BOOK_DEFAULT to bookLabel) +
+        ReadingLanguages.supported.map { it.code to it.englishName }
+}
+
+/** Label of the picked read-aloud language, falling back to the book's own language. */
+internal fun ttsLanguageLabel(options: List<Pair<String, String>>, pickerCode: String): String =
+    options.firstOrNull { it.first == pickerCode }?.second ?: options.first().second
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TtsSettingsBottomSheet(
@@ -213,8 +241,9 @@ fun TtsSettingsBottomSheet(
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Language", style = MaterialTheme.typography.labelSmall, color = contentColor.copy(alpha = 0.7f))
                         var langExpanded by remember { mutableStateOf(false) }
-                        val languages = listOf("default" to "Default", "en" to "English", "hi" to "Hindi", "gu" to "Gujarati")
-                        val currentLangLabel = languages.find { it.first == currentLang }?.second ?: "Default"
+                        val bookLanguage by viewModel.bookLanguage.collectAsStateWithLifecycle()
+                        val languages = ttsLanguageOptions(bookLanguage)
+                        val currentLangLabel = ttsLanguageLabel(languages, currentLang)
 
                         Box {
                             OutlinedButton(
@@ -304,10 +333,7 @@ fun TtsSettingsBottomSheet(
                                     }
                                 }
                                 if (groupedVoices.isEmpty()) {
-                                    DropdownMenuItem(
-                                        text = { Text("No offline voices", color = contentColor) },
-                                        onClick = { voiceExpanded = false }
-                                    )
+                                    NoOfflineVoiceItem(contentColor, { voiceExpanded = false }, viewModel::requestVoiceInstall)
                                 }
                             }
                         }

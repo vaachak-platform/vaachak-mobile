@@ -139,6 +139,24 @@ class SettingsRepositoryAdditionalCoverageTest {
         assertEquals(15, tts.sleepTimerMinutes)
     }
 
+    @Test fun readAloudVoicesAndBookLanguagesAreRememberedPerVault() = runBlocking {
+        assertTrue(repository.ttsVoicesByLanguage.first().isEmpty())
+        assertEquals("default", repository.ttsLanguageForBook("hash-a").first())
+        repository.setTtsVoiceForLanguage("hi", "hi-in-x-hia-local")
+        repository.setTtsVoiceForLanguage("ta", "ta-in-x-tag-local")
+        repository.setTtsLanguageForBook("hash-a", "mr")
+        repository.setTtsDefaultSpeed(1.5f)
+        assertEquals(
+            mapOf("hi" to "hi-in-x-hia-local", "ta" to "ta-in-x-tag-local"),
+            repository.ttsVoicesByLanguage.first()
+        )
+        assertEquals("mr", repository.ttsLanguageForBook("hash-a").first())
+        assertEquals("default", repository.ttsLanguageForBook("hash-b").first())
+        vaultId.value = "repo_extended_${UUID.randomUUID()}"
+        assertTrue(repository.ttsVoicesByLanguage.first().isEmpty())
+        assertEquals("default", repository.ttsLanguageForBook("hash-a").first())
+    }
+
     @Test fun readerPublisherStylesRemoveOverridesAndResetClearsLayoutFields() = runBlocking {
         val custom = ReaderPreferences(
             theme = "dark", fontSize = 1.15, publisherStyles = false,

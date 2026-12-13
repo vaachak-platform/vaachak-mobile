@@ -19,7 +19,7 @@ import org.vaachak.reader.core.domain.model.SyncVaultEntity
         ProfileEntity::class,
         OpdsCredentialJournalEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 @ConstructedBy(AppDatabaseConstructor::class)

@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.readium.r2.navigator.preferences.FontFamily
 import org.readium.r2.navigator.preferences.Theme
+import org.vaachak.reader.leisure.ui.reader.IndicFonts
 import org.vaachak.reader.core.domain.model.UserProfile
 import org.vaachak.reader.leisure.R
 import java.util.Locale
@@ -327,11 +328,13 @@ fun FontFamilyGrid(
         "Cursive" to FontFamily.CURSIVE,
         "Dyslexic" to FontFamily.OPEN_DYSLEXIC,
         "Accessible" to FontFamily.ACCESSIBLE_DFA,
-        "Writer" to FontFamily.IA_WRITER_DUOSPACE
+        "Writer" to FontFamily.IA_WRITER_DUOSPACE,
+        // Bundled Noto faces for Hindi, Marathi, Sanskrit, Gujarati, Bengali, Tamil and Telugu.
+        "Noto Indic" to IndicFonts.NOTO_INDIC
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        fonts.chunked(4).forEach { row ->
+        fonts.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { (name, family) ->
                     val isSelected = currentFamily?.name == family?.name

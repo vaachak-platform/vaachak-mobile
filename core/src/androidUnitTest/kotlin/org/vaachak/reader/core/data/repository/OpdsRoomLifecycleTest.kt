@@ -14,6 +14,7 @@ import org.robolectric.annotation.SQLiteMode
 import org.vaachak.reader.core.data.local.AppDatabase
 import org.vaachak.reader.core.data.local.OPDS_DRIVER_MIGRATION_2_3
 import org.vaachak.reader.core.data.local.OPDS_MIGRATION_3_4
+import org.vaachak.reader.core.data.local.BOOK_LANGUAGE_MIGRATION_4_5
 import org.vaachak.reader.core.domain.model.ProfileEntity
 import org.vaachak.reader.core.domain.model.OpdsEntity
 import java.io.File
@@ -30,7 +31,7 @@ class OpdsRoomLifecycleTest {
 
     private fun open(file: File): AppDatabase = Room.databaseBuilder<AppDatabase>(
         context = ApplicationProvider.getApplicationContext<Context>(), name = file.absolutePath
-    ).setDriver(AndroidSQLiteDriver()).addMigrations(OPDS_DRIVER_MIGRATION_2_3, OPDS_MIGRATION_3_4).build()
+    ).setDriver(AndroidSQLiteDriver()).addMigrations(OPDS_DRIVER_MIGRATION_2_3, OPDS_MIGRATION_3_4, BOOK_LANGUAGE_MIGRATION_4_5).build()
 
     private suspend fun fixture(block: suspend (File) -> Unit) {
         val directory = Files.createTempDirectory("opds-room-lifecycle-").toFile()
