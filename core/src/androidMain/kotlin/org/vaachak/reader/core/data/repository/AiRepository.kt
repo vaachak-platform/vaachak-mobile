@@ -33,6 +33,7 @@ enum class GatewayDiagnostic(val label: String) {
 }
 
 class GatewayDiagnosticReport(val status: GatewayDiagnostic, val message: String = status.label)
+class GatewayCatalogReport(val models: List<String>, val message: String)
 
 /** Independent Gemini text, Gateway text and direct Cloudflare image paths. */
 class AiRepository @Inject constructor(
@@ -143,6 +144,38 @@ class AiRepository @Inject constructor(
     } catch (error: Exception) {
         currentCoroutineContext().ensureActive()
         GatewayDiagnosticReport(GatewayDiagnostic.FAILED, safeTextError(error))
+    }
+
+    suspend fun discoverSavedGatewayModels(): GatewayCatalogReport = try {
+        val config = configuration(AiRequestKind.TEXT)
+        if (config.provider != AiTextProvider.PRIVATE_GATEWAY) {
+            GatewayCatalogReport(emptyList(), "Select Homelab AI Gateway first.")
+        } else config.runGuarded {
+            val models = privateGatewayClient.listModels(config.url, config.credential)
+            GatewayCatalogReport(models, "${models.size} models available. Choose and save an alias.")
+        }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        currentCoroutineContext().ensureActive()
+        GatewayCatalogReport(emptyList(), safeTextError(error))
+    }
+
+    /** Explicit test of the active saved private gateway only. No book or vault content. */
+    suspend fun testSavedGatewayResponse(): String = try {
+        val config = configuration(AiRequestKind.TEXT)
+        if (config.provider != AiTextProvider.PRIVATE_GATEWAY) "Select Homelab AI Gateway first."
+        else config.runGuarded {
+            val answer = privateGatewayClient.chat(config.url, config.model, config.credential,
+                "Provide a simple, 2-sentence explanation for: Plants use sunlight, water and carbon dioxide to make sugars. Explain this idea.")
+            if (answer == "R6 VAACHAK OK - synthetic transport response; no model was invoked.") answer
+            else "Text response received (not the synthetic pilot marker)."
+        }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        currentCoroutineContext().ensureActive()
+        safeTextError(error)
     }
 
     /** Only the user-configured Cloudflare image endpoint is used for Visualize. */

@@ -51,6 +51,7 @@ class PrivateGatewayClient @Inject constructor(baseClient: OkHttpClient) {
         .proxy(Proxy.NO_PROXY)
         .followRedirects(false)
         .followSslRedirects(false)
+        .retryOnConnectionFailure(false)
         .connectTimeout(12, TimeUnit.SECONDS)
         .readTimeout(135, TimeUnit.SECONDS)
         .callTimeout(145, TimeUnit.SECONDS)
@@ -86,6 +87,9 @@ class PrivateGatewayClient @Inject constructor(baseClient: OkHttpClient) {
     suspend fun chat(base: String, modelId: String, bearer: String, prompt: String): String {
         val url = base(base)
         val model = model(modelId)
+        if (!F456HybridPolicy.allowed(model, bearer)) {
+            throw GatewayInputException(AiFailure.KEY, "Use the separate gateway credential for this model")
+        }
         require(prompt.isNotBlank() && prompt.length <= 24_000) { "Text exceeds gateway limit" }
         val payload = JSONObject()
             .put("model", model)
@@ -101,13 +105,35 @@ class PrivateGatewayClient @Inject constructor(baseClient: OkHttpClient) {
     suspend fun probe(base: String, modelId: String, bearer: String): GatewayProbeResult {
         val url = base(base)
         val model = model(modelId)
+        if (!F456HybridPolicy.allowed(model, bearer)) {
+            throw GatewayInputException(AiFailure.KEY, "Use the separate gateway credential for this model")
+        }
         val request = authorized("$url/models", bearer).get().build()
         return diagnosticClient.newCall(request).awaitParsed { parseCatalog(it, model) }
     }
 
+    /** Bounded, validated aliases; discovery never submits reading content or invokes a model. */
+    suspend fun listModels(base: String, bearer: String): List<String> {
+        val request = authorized("${base(base)}/models", bearer).get().build()
+        return diagnosticClient.newCall(request).awaitParsed { response ->
+            if (response.code != 200) throw GatewayHttpException(response.code)
+            val bytes = response.peekBody(65_537L).bytes()
+            if (bytes.size > 65_536) throw GatewayResponseException("Catalog too large")
+            val entries = JSONObject(bytes.toString(Charsets.UTF_8)).optJSONArray("data")
+                ?: throw GatewayResponseException("Invalid catalog")
+            if (entries.length() > GatewayCatalogChoice.MAX_MODELS) throw GatewayResponseException("Too many models")
+            val ids = List(entries.length()) { index ->
+                entries.optJSONObject(index)?.opt("id") as? String ?: throw GatewayResponseException("Invalid model id")
+            }
+            GatewayCatalogChoice.validated(ids)
+        }
+    }
+
     private fun parseChat(response: Response): String {
         if (response.code != 200) throw GatewayHttpException(response.code)
-        val body = response.peekBody(131_072L).string()
+        val bytes = response.peekBody(131_073L).bytes()
+        if (bytes.size > 131_072) throw GatewayResponseException("Gateway response too large")
+        val body = bytes.toString(Charsets.UTF_8)
         if (body.isBlank()) throw GatewayResponseException("Empty gateway response")
         val result = try {
             JSONObject(body).optJSONArray("choices")?.optJSONObject(0)

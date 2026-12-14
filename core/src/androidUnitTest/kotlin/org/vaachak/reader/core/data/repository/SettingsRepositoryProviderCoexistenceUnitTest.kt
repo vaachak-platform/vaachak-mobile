@@ -61,6 +61,23 @@ class SettingsRepositoryProviderCoexistenceUnitTest {
         verify(exactly = 0) { secrets.clear(any()) }
     }
 
+    @Test fun explicitProviderSelectionAndInactiveConfigurationKeepSavedCredentials() = runBlocking {
+        settings.saveSettings("gemini-fixture", "https://example.invalid/image", "cf-fixture", false)
+        settings.savePrivateGatewaySettings("https://reader.example.ts.net:8443/v1", "local-chat", "gateway-fixture")
+        settings.selectAiProvider(firstVault, AiTextProvider.PRIVATE_GATEWAY)
+        settings.saveAiConfiguration(firstVault, AiConfigurationUpdate(AiTextProvider.GEMINI,
+            "https://other.invalid/image", "", "", false, null, preserveInactive = true), activateProvider = false)
+        assertEquals(AiTextProvider.PRIVATE_GATEWAY, settings.aiTextProvider.first())
+        assertEquals("https://other.invalid/image", settings.cfUrl.first())
+        settings.selectAiProvider(firstVault, AiTextProvider.GEMINI)
+        assertEquals(AiTextProvider.GEMINI, settings.aiTextProvider.first())
+        assertEquals("gemini-fixture", settings.geminiKey.first())
+        assertEquals("cf-fixture", settings.cfToken.first())
+        assertEquals("gateway-fixture", settings.loadPrivateGatewayToken())
+        assertTrue(runCatching { settings.selectAiProvider(secondVault, AiTextProvider.PRIVATE_GATEWAY) }.isFailure)
+        assertEquals(AiTextProvider.GEMINI, settings.aiTextProvider.first())
+    }
+
     @Test fun switchingVaultIsolatesAllThreeProvidersAndOfflinePreference() = runBlocking {
         settings.saveSettings("gemini-first", "https://first.example/image", "cf-first", false)
         settings.savePrivateGatewaySettings("https://reader.example.ts.net:8443/v1", "local-chat", "gateway-first")

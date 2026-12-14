@@ -1,17 +1,26 @@
 package org.vaachak.reader.leisure.ui.settings
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import org.vaachak.reader.core.data.repository.AiRepository
 import org.vaachak.reader.core.data.repository.AiVaultScope
-import org.vaachak.reader.core.data.repository.GatewayDiagnosticReport
 import javax.inject.Inject
 
-/** The Compose caller owns the diagnostic job; leaving the screen cancels it. */
+/** Lazy operations are cancelled by awaitAiOperation when their screen leaves. */
 @HiltViewModel
 class GatewayDiagnosticsViewModel @Inject constructor(private val repository: AiRepository) : ViewModel() {
-    suspend fun check(vaultId: String): GatewayDiagnosticReport = withContext(AiVaultScope(vaultId)) {
+    fun models(vaultId: String) = viewModelScope.async(AiVaultScope(vaultId), start = CoroutineStart.LAZY) {
+        repository.discoverSavedGatewayModels()
+    }
+
+    fun response(vaultId: String) = viewModelScope.async(AiVaultScope(vaultId), start = CoroutineStart.LAZY) {
+        repository.testSavedGatewayResponse()
+    }
+
+    fun check(vaultId: String) = viewModelScope.async(AiVaultScope(vaultId), start = CoroutineStart.LAZY) {
         repository.testSavedGateway()
     }
 }
