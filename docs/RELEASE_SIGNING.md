@@ -18,7 +18,7 @@ What this means:
 bash tools/release/generate-release-keystore.sh
 ```
 
-It prompts for a path (default `~/.config/vaachak/signing/vaachak-release-2026.p12`), alias (default `vaachak-release-2026`) and a 16+ character password, creates an RSA 3072-bit PKCS#12 key valid for 30 years, checks that the password opens it, exports the public certificate (`.cer`) beside it, and prints the SHA-256 fingerprint. It refuses to overwrite an existing file or write inside the repository. Passwords are passed to `keytool` through the environment, never on the command line.
+It prompts for a path (default `~/.config/vaachak/signing/vaachak-release-2026.p12`), alias (default `vaachak-release-2026`) and a password (at least 6 characters, which keytool requires; choose one you will remember), creates an RSA 3072-bit PKCS#12 key valid for 30 years, checks that the password opens it, exports the public certificate (`.cer`) beside it, and prints the SHA-256 fingerprint. It refuses to overwrite an existing file or write inside the repository. Passwords are passed to `keytool` through the environment, never on the command line.
 
 Before building anything with it:
 
