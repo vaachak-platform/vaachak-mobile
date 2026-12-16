@@ -93,5 +93,8 @@ Next steps:
 1. Copy the SHA256 fingerprint above into docs/RELEASE_SIGNING.md (it is public, not a secret).
 2. Back up the .p12 file now to at least two offline places (for example an encrypted USB drive
    and your password manager's file attachment). The password alone cannot recreate the key.
-3. Build with: bash tools/release/build-interactive-release.sh
+3. On a Mac, store the password in your login Keychain so the build script can read it
+   (the last -w with no value makes macOS prompt for it, keeping it out of shell history):
+     security add-generic-password -a "$USER" -s vaachak-release-2026 -l "Vaachak release keystore" -w
+4. Build with: bash tools/release/build-interactive-release.sh
 EOF

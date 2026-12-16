@@ -40,15 +40,28 @@ if [[ -z "$key_alias" ]]; then
   echo 'ERROR: key alias cannot be empty.' >&2
   exit 1
 fi
-IFS= read -r -s -p 'Keystore password: ' store_password
-printf '\n'
+KEYCHAIN_SERVICE="vaachak-release-2026"
+store_password=''
+if command -v security >/dev/null 2>&1 && \
+   store_password="$(security find-generic-password -s "$KEYCHAIN_SERVICE" -w 2>/dev/null)"; then
+  printf 'Using keystore password from macOS Keychain item "%s".\n' "$KEYCHAIN_SERVICE"
+else
+  store_password=''
+  IFS= read -r -s -p 'Keystore password: ' store_password
+  printf '\n'
+fi
 if [[ -z "$store_password" ]]; then
   echo 'ERROR: keystore password cannot be empty.' >&2
   exit 1
 fi
-IFS= read -r -s -p 'Key password [Enter = keystore password]: ' key_password
-printf '\n'
-key_password="${key_password:-$store_password}"
+if [[ "$key_path" == *.p12 || "$key_path" == *.pfx || "$key_path" == *.pkcs12 ]]; then
+  # PKCS#12 keystores use one password for the store and the key.
+  key_password="$store_password"
+else
+  IFS= read -r -s -p 'Key password [Enter = keystore password]: ' key_password
+  printf '\n'
+  key_password="${key_password:-$store_password}"
+fi
 
 printf '\nBuilding signed Vaachak release APK...\n'
 # Child-process-only environment avoids command-line args, ~/.gradle credentials,

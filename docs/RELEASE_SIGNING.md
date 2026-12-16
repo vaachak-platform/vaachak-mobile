@@ -25,6 +25,13 @@ Before building anything with it:
 1. Save the password in a password manager **before** running the script.
 2. Back up the `.p12` file to at least two separate offline places. The password alone cannot recreate the key, and the file alone is useless without the password.
 3. Record the fingerprint below in a reviewed commit.
+4. On a Mac, also keep the password in your login Keychain. macOS prompts for it, so it stays out of shell history:
+
+   ```bash
+   security add-generic-password -a "$USER" -s vaachak-release-2026 -l "Vaachak release keystore" -w
+   ```
+
+   `build-interactive-release.sh` reads the Keychain item `vaachak-release-2026` automatically and only prompts if it is missing. To view it later: `security find-generic-password -s vaachak-release-2026 -w`, or open Keychain Access and search for "Vaachak". The Keychain is not a backup by itself; keep the password manager copy too.
 
 Current production identity (versionCode 4 and later): package `org.vaachak.reader.leisure`, RSA 3072-bit signing certificate SHA-256 `TO BE RECORDED after generating the key`.
 
