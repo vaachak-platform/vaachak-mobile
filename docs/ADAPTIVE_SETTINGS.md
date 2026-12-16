@@ -9,7 +9,7 @@ Settings responds to available app window width, font scale and theme, not a spe
 | Reading & TTS | Default book appearance, speech/narration, dictionary |
 | Comics | Global reading direction, reading mode, fit and navigation/e-ink preferences |
 | Audiobooks | Playback defaults and separate title overrides via player |
-| AI & Providers | External Providers and Internal — AI-G732 destinations |
+| AI & Providers | External Providers and Private AI Gateway destinations |
 
 Comic import/reader and audio import/player are now shipped; the earlier foundation-only description is superseded. Five comic viewing modes, per-title override/reset, and audio preferences are integrated. The e-ink theme favors contrast and low-motion behavior; BOOX refresh controls remain device-managed. Large font, rotation and actual ghosting need device-specific observation; this page is a design description, not proof of every accessibility test.
 

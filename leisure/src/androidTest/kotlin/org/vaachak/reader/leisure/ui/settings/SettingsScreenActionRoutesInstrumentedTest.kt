@@ -137,7 +137,7 @@ class SettingsScreenActionRoutesInstrumentedTest {
             RouteCase(Tid.Settings.tabIntelligence,
                 "External Providers, Gemini text and Cloudflare Visualize", Screen.AiConfig.route),
             RouteCase(Tid.Settings.tabIntelligence,
-                "Internal — AI-G732, Private Tailscale text gateway", Screen.InternalAiConfig.route)
+                "Private AI Gateway, Your own AI server over Tailscale", Screen.InternalAiConfig.route)
         )
         var controller: NavHostController? = null
         val density = wideTestDensity()

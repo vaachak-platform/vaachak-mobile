@@ -28,7 +28,7 @@ The registered production certificate adopted for this release replaces the form
 
 ## Release policy and remaining limitations
 
-- Internal AI-G732 live acceptance deferred until gateway readiness. No claim of a qualified hosted gateway service.
+- Private AI Gateway live acceptance deferred until gateway readiness. No claim of a qualified hosted gateway service.
 - Development-version AI credential migration excluded by owner decision. Explicit recovery/re-entry is available; no extra AI native prompt. Existing reader profile PIN remains. VAI3 uses encrypted vault/slot-specific no-backup files and a separate unlocked-device Keystore key without recent-authentication enforcement. Owner accepted the specific `kotlin:S6288` residual risk; app/OS compromise and Android-version-specific restrictions remain relevant. See [Security](../../SECURITY.md).
 - No weakening of CI/security thresholds. Earlier design/probe records and pending matrix rows remain historical; no unexecuted cases are promoted to PASS.
 - PDF and iOS are not shipped. The earlier D91 candidate and initial GitHub release notes overstated PDF support; correct this description without rebuilding or retagging the APK.

@@ -2,7 +2,7 @@
 
 [User guide](../../docs/USER_GUIDE.md) · [Vaachak v2.0.0 release](https://github.com/vaachak-platform/vaachak-mobile/releases/tag/v2.0.0)
 
-Vaachak's **Visualize** action sends selected EPUB text to a user-configured HTTPS image endpoint. Gemini and Internal AI-G732 are separate text providers; neither is required to use Cloudflare images. Offline Mode blocks network AI.
+Vaachak's **Visualize** action sends selected EPUB text to a user-configured HTTPS image endpoint. Gemini and Private AI Gateway are separate text providers; neither is required to use Cloudflare images. Offline Mode blocks network AI.
 
 ## Deployment status and scope
 

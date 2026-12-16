@@ -85,7 +85,7 @@ internal fun NavGraphBuilder.aiProviderDestinations(
 }
 
 private fun aiProviderTitle(provider: AiTextProvider): String =
-    if (provider == AiTextProvider.GEMINI) "External Providers" else "Internal — AI-G732"
+    if (provider == AiTextProvider.GEMINI) "External Providers" else PRIVATE_GATEWAY_LABEL
 
 @Composable
 fun AiConfigScreen(provider: AiTextProvider, onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
@@ -182,29 +182,68 @@ internal fun AiConfigForm(
                 if (provider == AiTextProvider.PRIVATE_GATEWAY) {
                     OutlinedCard(Modifier.fillMaxWidth().tid("ai_config_internal_panel")) {
                         Column(Modifier.padding(16.dp)) {
-                            Text("Internal AI-G732", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("Connect your own AI server", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text("Explain · Who · Recap · Recall", style = MaterialTheme.typography.bodySmall)
-                            Text("Existing R7.1 text API. Requires Tailscale and a separate Vaachak key.", style = MaterialTheme.typography.bodySmall)
-                            OutlinedTextField(value = gatewayUrl, onValueChange = { gatewayUrl = it; diagnosticRevision++ }, enabled = !blocked,
-                                label = { Text("Gateway HTTPS API base (/v1)") }, modifier = Modifier.fillMaxWidth().tid("ai_config_gateway_url"), singleLine = true)
-                            OutlinedTextField(value = gatewayModel, onValueChange = { gatewayModel = it; diagnosticRevision++ }, enabled = !blocked,
-                                label = { Text("Model alias") }, modifier = Modifier.fillMaxWidth().tid("ai_config_gateway_model"), singleLine = true)
-                            if (onDiscoverGateway != null || onTestResponse != null) {
-                                androidx.compose.runtime.key(state.aiConfig.gatewayUrl, state.aiConfig.gatewayModel,
-                                    state.aiConfig.textProvider, state.isOfflineMode, diagnosticRevision) {
-                                    GatewayAcceptancePanel(
-                                        canDiscover = !blocked && provider == state.aiConfig.textProvider &&
-                                            gatewayUrl == state.aiConfig.gatewayUrl && ready(AiManagedSlot.GATEWAY) && !state.isOfflineMode,
-                                        canRespond = !blocked && savedGatewayUnchanged && ready(AiManagedSlot.GATEWAY) && !state.isOfflineMode,
-                                        model = gatewayModel, onSelect = { gatewayModel = it }, onBusy = { diagnosticBusy = it },
-                                        onDiscover = onDiscoverGateway, onResponse = onTestResponse)
-                                }
+                            Spacer(Modifier.height(4.dp))
+                            Text("Use an AI server you run yourself, reached privately over Tailscale. " +
+                                "You need Tailscale running on this device, a gateway on your tailnet, and the access key for that gateway.",
+                                style = MaterialTheme.typography.bodySmall)
+
+                            GatewayStep(1, "Gateway address")
+                            val addressProblem = gatewayUrl.takeIf { it.isNotBlank() }?.let { raw ->
+                                runCatching { PrivateGatewayEndpoint.normalizedBase(raw) }.exceptionOrNull()?.message
                             }
+                            OutlinedTextField(value = gatewayUrl, onValueChange = { gatewayUrl = it; diagnosticRevision++ }, enabled = !blocked,
+                                label = { Text("Gateway address") },
+                                placeholder = { Text(GATEWAY_URL_EXAMPLE) },
+                                isError = addressProblem != null,
+                                supportingText = { Text(addressProblem?.let { "$it. Example: $GATEWAY_URL_EXAMPLE" }
+                                    ?: "Your gateway's Tailscale HTTPS address on port 8443, ending in /v1.") },
+                                modifier = Modifier.fillMaxWidth().tid("ai_config_gateway_url"), singleLine = true)
+
+                            GatewayStep(2, "Access key")
+                            Text("The key your gateway expects. It is kept in this reader profile's secure storage and is never shown again after saving.",
+                                style = MaterialTheme.typography.bodySmall)
                             AiCredentialPanel(AiManagedSlot.GATEWAY, statuses[AiManagedSlot.GATEWAY], blocked, updateBusy,
                                 onDraftChanged = { updateDirty(AiManagedSlot.GATEWAY, it) }) { action, value -> onManage(AiManagedSlot.GATEWAY, action, value) }
+
+                            GatewayStep(3, "Model")
+                            OutlinedTextField(value = gatewayModel, onValueChange = { gatewayModel = it; diagnosticRevision++ }, enabled = !blocked,
+                                label = { Text("Model name") },
+                                supportingText = { Text("The model name your gateway serves. After saving the address and key, use Discover Models to pick one from a list.") },
+                                modifier = Modifier.fillMaxWidth().tid("ai_config_gateway_model"), singleLine = true)
+                            val acceptanceKey = listOf(state.aiConfig.gatewayUrl, state.aiConfig.gatewayModel,
+                                state.aiConfig.textProvider, state.isOfflineMode, diagnosticRevision)
+                            if (onDiscoverGateway != null) androidx.compose.runtime.key(acceptanceKey) {
+                                GatewayAcceptancePanel(
+                                    canDiscover = !blocked && provider == state.aiConfig.textProvider &&
+                                        gatewayUrl == state.aiConfig.gatewayUrl && ready(AiManagedSlot.GATEWAY) && !state.isOfflineMode,
+                                    canRespond = false,
+                                    model = gatewayModel, onSelect = { gatewayModel = it }, onBusy = { diagnosticBusy = it },
+                                    onDiscover = onDiscoverGateway, onResponse = null)
+                            }
+
+                            if (onTestGateway != null || onTestResponse != null) {
+                                GatewayStep(4, "Check it works")
+                                gatewayCheckHint(
+                                    offline = state.isOfflineMode,
+                                    active = provider == state.aiConfig.textProvider,
+                                    keySaved = ready(AiManagedSlot.GATEWAY),
+                                    saved = savedGatewayUnchanged
+                                )?.let { hint ->
+                                    Text(hint, style = MaterialTheme.typography.bodySmall, modifier = Modifier.tid("ai_config_gateway_hint"))
+                                }
+                            }
                             if (onTestGateway != null) androidx.compose.runtime.key(diagnosticRevision, state.aiConfig.gatewayUrl, state.aiConfig.gatewayModel, gatewayModel, state.aiConfig.textProvider, state.isOfflineMode) {
                                 GatewayDiagnosticsPanel(enabled = !blocked && savedGatewayUnchanged && ready(AiManagedSlot.GATEWAY) && !state.isOfflineMode,
                                     onTest = onTestGateway)
+                            }
+                            if (onTestResponse != null) androidx.compose.runtime.key(acceptanceKey) {
+                                GatewayAcceptancePanel(
+                                    canDiscover = false,
+                                    canRespond = !blocked && savedGatewayUnchanged && ready(AiManagedSlot.GATEWAY) && !state.isOfflineMode,
+                                    model = gatewayModel, onSelect = { gatewayModel = it }, onBusy = { diagnosticBusy = it },
+                                    onDiscover = null, onResponse = onTestResponse)
                             }
                         }
                     }
@@ -279,6 +318,26 @@ internal fun AiConfigForm(
     }
 }
 
+
+/** User-facing name for the self-hosted text gateway. Never name a specific personal server here. */
+internal const val PRIVATE_GATEWAY_LABEL = "Private AI Gateway"
+internal const val GATEWAY_URL_EXAMPLE = "https://my-server.my-tailnet.ts.net:8443/v1"
+
+/** First unmet requirement for the gateway checks, in the order a person can fix them; null when ready. */
+internal fun gatewayCheckHint(offline: Boolean, active: Boolean, keySaved: Boolean, saved: Boolean): String? = when {
+    offline -> "Turn off Offline Mode to run these checks."
+    !active -> "Choose $PRIVATE_GATEWAY_LABEL as the text provider in AI & Providers to run these checks."
+    !keySaved -> "Save the access key in step 2 to run these checks."
+    !saved -> "Tap Save Changes, then run these checks."
+    else -> null
+}
+
+@Composable
+private fun GatewayStep(number: Int, title: String) {
+    Spacer(Modifier.height(16.dp))
+    Text("$number · $title", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+    Spacer(Modifier.height(4.dp))
+}
 
 @Composable
 private fun GatewayAcceptancePanel(

@@ -1,6 +1,6 @@
 # Vaachak v2.0.0 user guide
 
-For Android 11 and later. Start with the [installation guide](INSTALL_INSTRUCTIONS.md). The [v2.0.0 screenshot gallery](images/v2.0.0/README.md) follows the screens below. Screens vary with window width, theme and font scale.
+For Android 11 and later. Start with the [installation guide](INSTALL_INSTRUCTIONS.md). The [v2.0.0 screenshot gallery](images/v2.0.0/README.md) follows the screens below; features marked as added after v2.0.0 are in the next release. Screens vary with window width, theme and font scale.
 
 ## 1. First launch and library navigation
 
@@ -18,7 +18,7 @@ In **Settings → General**, use **Reader Profiles** and **Local Multi-User Mode
 
 PDF is not a supported Books import/reader format in v2.0.0. Do not rename PDF files to EPUB.
 
-### Books in Indian languages
+### Books in Indian languages (added after v2.0.0)
 
 Leisure reads Hindi, Marathi, Sanskrit, Gujarati, Bengali, Tamil and Telugu EPUBs, as well as English.
 
@@ -59,7 +59,7 @@ Imported audio is copied to app-private storage and can play offline after impor
 
 AI is optional and needs network access. In **Settings → General**, turn **Offline Mode** off when you choose to use network features. Use a secure Android screen lock (PIN/pattern/password or OS-supported secure unlock) and the intended reader profile. AI credentials are saved separately for each provider.
 
-Open **Settings → AI & Providers**. There are two destinations: **External Providers** and **Internal — AI-G732**. Opening a destination does not activate it. **Save Changes** selects that destination's text provider and persists nonsecret configuration. Cloudflare Visualize is independent of the selected text provider.
+Open **Settings → AI & Providers**. There are two destinations: **External Providers** and **Private AI Gateway**. Opening a destination does not activate it. **Save Changes** selects that destination's text provider and persists nonsecret configuration. Cloudflare Visualize is independent of the selected text provider.
 
 ### Google Gemini (text)
 
@@ -77,9 +77,16 @@ See the [dedicated Gemini setup guide](GEMINI_SETUP.md) for eligibility, API key
 3. Tap **Test saved Cloudflare (uses quota)**. The test sends a fixed lighthouse prompt and reports whether a decodable image was returned; it does not send a book excerpt or display that test image.
 4. A separately deployed compatible Worker is required. [Reference Worker](../integrations/cloudflare-worker/README.md) is for operators, not a hosted service supplied with Vaachak. Do not overwrite a functioning deployment without reviewing its contract.
 
-### Internal — AI-G732 (private text gateway)
+### Private AI Gateway (your own text gateway)
 
-This destination is present, but live acceptance was deferred for v2.0.0. It targets a private Tailscale-compatible HTTPS `/v1` text API, a model alias and a separate Vaachak credential. It is not a hosted public service and does not handle Visualize. Leave Gemini active unless you have a separately qualified gateway. The app does not silently fall back to another provider.
+Use this only if you run your own AI text server and reach it over [Tailscale](https://tailscale.com/). It is not a hosted service supplied with Vaachak, it handles Explain, Who, Recap and Recall only (not Visualize), and live acceptance was deferred for v2.0.0. Leave Gemini active unless you have a gateway you have tested yourself. The app never silently falls back to another provider.
+
+Before you start, make sure Tailscale is running on this device and your gateway is reachable on your tailnet. Then open **Settings → AI & Providers → Private AI Gateway** and follow the numbered steps on the screen:
+
+1. **Gateway address.** Enter your gateway's Tailscale HTTPS address on port 8443, ending in `/v1`, for example `https://my-server.my-tailnet.ts.net:8443/v1`. The field explains what is wrong while you type if the address does not match that shape.
+2. **Access key.** Enter the key your gateway expects and choose **Save credential**. It is stored in this reader profile's secure storage and is never shown again.
+3. **Model.** Enter the model name your gateway serves. Choose **Save Changes**, then **Discover Models** to pick one from the gateway's list, and **Save Changes** again.
+4. **Check it works.** Choose this gateway as the text provider under **AI & Providers**. **Test Connection** checks that the gateway answers and lists your model; **Test AI Response** sends a short built-in sample (no book text) and tells you whether a text reply came back. If a check is unavailable, the screen tells you which step is missing.
 
 ### Manage saved credentials
 
@@ -112,6 +119,7 @@ The six Settings categories are **General**, **Library & Sync**, **Reading & TTS
 | Gemini catalog works but inference fails | Save a supported model and run its inference test; check quota or billing (including 402/429). |
 | Cloudflare 400/404 | Confirm v2.0.0 is the final published build and check endpoint/request contract. Run its saved image test; try a short permitted excerpt. |
 | 401/403 | Check provider token/key and permissions; replace only if needed. |
+| Private AI Gateway checks unavailable | The gateway screen names the missing step: Offline Mode on, gateway not chosen as the text provider, access key not saved, or unsaved changes. Also check that Tailscale is connected on this device. |
 | Media missing/corrupt | Use comic relink or audio restore with matching originals; inspect audio local storage. Do not clear app data to troubleshoot. |
 | E-ink ghosting | Adjust Vaachak appearance and the device's refresh mode. |
 

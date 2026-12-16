@@ -32,3 +32,4 @@ secrets.properties
 # Local-only config/examples that should not be committed
 AppConfig.kt
 AppConfig.example.kt
+/screenshots/

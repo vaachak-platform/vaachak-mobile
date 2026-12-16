@@ -149,7 +149,7 @@ class AiRepository @Inject constructor(
     suspend fun discoverSavedGatewayModels(): GatewayCatalogReport = try {
         val config = configuration(AiRequestKind.TEXT)
         if (config.provider != AiTextProvider.PRIVATE_GATEWAY) {
-            GatewayCatalogReport(emptyList(), "Select Homelab AI Gateway first.")
+            GatewayCatalogReport(emptyList(), "Select Private AI Gateway first.")
         } else config.runGuarded {
             val models = privateGatewayClient.listModels(config.url, config.credential)
             GatewayCatalogReport(models, "${models.size} models available. Choose and save an alias.")
@@ -164,7 +164,7 @@ class AiRepository @Inject constructor(
     /** Explicit test of the active saved private gateway only. No book or vault content. */
     suspend fun testSavedGatewayResponse(): String = try {
         val config = configuration(AiRequestKind.TEXT)
-        if (config.provider != AiTextProvider.PRIVATE_GATEWAY) "Select Homelab AI Gateway first."
+        if (config.provider != AiTextProvider.PRIVATE_GATEWAY) "Select Private AI Gateway first."
         else config.runGuarded {
             val answer = privateGatewayClient.chat(config.url, config.model, config.credential,
                 "Provide a simple, 2-sentence explanation for: Plants use sunlight, water and carbon dioxide to make sugars. Explain this idea.")

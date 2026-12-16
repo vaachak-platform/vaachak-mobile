@@ -1,18 +1,18 @@
 # Vaachak Leisure — Combined Comics, Audiobooks, Settings & AI Provider Requirements
 
-> **v2.0.0 status:** Historical combined requirements with subsequent owner-approved scope changes. The [v2.0.0 release record](D91_RELEASE_V2_0_0.md) supersedes prior native AI migration/management-prompt obligations, development-version migration requirements and mandatory live Internal AI-G732 acceptance for this release. Existing CI/security thresholds remain unchanged. The acceptance matrix remains evidence-specific.
+> **v2.0.0 status:** Historical combined requirements with subsequent owner-approved scope changes. The [v2.0.0 release record](D91_RELEASE_V2_0_0.md) supersedes prior native AI migration/management-prompt obligations, development-version migration requirements and mandatory live Private AI Gateway acceptance for this release. Existing CI/security thresholds remain unchanged. The acceptance matrix remains evidence-specific.
 
 **Handoff:** 2026-11-23  
 **Target:** `vaachak-platform/vaachak-mobile`, Leisure Android application (`:leisure`, shared `:core`)  
 **Integration reference:** `aimindseye/zinwaq25-sableos`, `sable-src/apps/common/reader/`  
-**Decision:** Preserve direct Gemini and Cloudflare for public/BYOK users; private AI-G732 Gateway is strictly optional for users who configure their own gateway.  
+**Decision:** Preserve direct Gemini and Cloudflare for public/BYOK users; the Private AI Gateway is strictly optional for users who configure their own gateway.  
 **Status:** Requirements only; no application changes made by this handoff.
 
 ## 0. Binding product decisions and non-goals
 
 1. **One Leisure app, three reading formats:** preserve EPUB/text reader; integrate comics and audiobooks as peer content types under an extensible library and Settings experience. Comics and audiobook functionality being ported from SableOS is already in progress; reconcile against that work rather than overwrite it.
 2. **AI provider coexistence is mandatory:** retain working **direct Gemini text** and **direct Cloudflare visualization** integrations for any user with their own credentials. The private **AI Gateway** is an *additional opt-in*, never a prerequisite to install, read, import, listen, visualize via Cloudflare, or configure direct Gemini.
-3. **Personal infrastructure stays personal:** no hard-coded private tailnet hostname, AI-G732 IP, bearer token, model credentials, personal proxy or personal user profile in public source, defaults, sample data, CI logs or distributable APK. User chooses and enters their own HTTPS gateway endpoint. Preserve the already qualified private gateway settings on existing installations.
+3. **Personal infrastructure stays personal:** no hard-coded private tailnet hostname, gateway IP, bearer token, model credentials, personal proxy or personal user profile in public source, defaults, sample data, CI logs or distributable APK. User chooses and enters their own HTTPS gateway endpoint. Preserve the already qualified private gateway settings on existing installations.
 4. **No unrequested provider migration:** do not silently move a Gemini/Cloudflare user onto private Gateway or route their reading excerpts through a different provider. Any cross-provider fallback is **off by default** and needs explicit opt-in and clear data-destination disclosure.
 5. **Offline first:** EPUB, comics, audiobook playback, bookmarks, progress, settings, local TTS and library navigation continue offline. Offline Mode blocks *all network AI paths* (Gemini, Cloudflare and Gateway); it must not disable local audiobook playback or on-device TTS.
 6. **Preserve data and UI:** retain existing profiles/vaults, EPUB reading state, bookmarks, highlights, sync, Calibre/OPDS catalogs, dictionaries, e-ink options and release/signing configuration. Current changes in the developer's comics/audio branch take precedence over public `main` where newer.
@@ -36,7 +36,7 @@ Use the existing Compose `SettingsScreen`/`SettingsViewModel`/navigation, preser
 - **Reading:** EPUB/text defaults (fonts, margins, layout), dictionaries, Speech & Narration (on-device TTS).
 - **Comics:** comic viewing defaults; manga/webtoon modes and fit; file-import guidance.
 - **Audiobooks:** audiobook playback defaults (speed/skip), sleep timer and background playback; separate from TTS.
-- **AI & Providers:** AI enablement, exactly two navigation destinations: External Providers (separate Gemini and Cloudflare panels), Internal AI-G732 (existing Private/Self-hosted Gateway settings), Auto-Save Recaps within Gemini, diagnostics, one nonsecret Save Changes. No duplicate Offline Mode toggle on AI Configuration; existing general privacy control and network gates remain.
+- **AI & Providers:** AI enablement, exactly two navigation destinations: External Providers (separate Gemini and Cloudflare panels), Private AI Gateway (existing Private/Self-hosted Gateway settings), Auto-Save Recaps within Gemini, diagnostics, one nonsecret Save Changes. No duplicate Offline Mode toggle on AI Configuration; existing general privacy control and network gates remain.
 
 ### Required UX behavior
 

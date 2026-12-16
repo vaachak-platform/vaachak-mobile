@@ -61,7 +61,7 @@ class R642GatewayRepositoryTest {
     @Test fun wrongProviderOfflineAndUnavailableCredentialNeverContactGateway() = runBlocking {
         configure(AiTextProvider.GEMINI)
         assertTrue(repo.discoverSavedGatewayModels().models.isEmpty())
-        assertEquals("Select Homelab AI Gateway first.", repo.testSavedGatewayResponse())
+        assertEquals("Select Private AI Gateway first.", repo.testSavedGatewayResponse())
         assertEquals(GatewayDiagnostic.NOT_SELECTED, repo.testSavedGateway().status)
         coEvery { settings.loadAiRequest(any(), any()) } throws AiOfflineException()
         assertTrue(repo.discoverSavedGatewayModels().message.contains("Offline Mode"))

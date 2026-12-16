@@ -8,36 +8,36 @@ class OpdsUrlUtilsTest {
 
     @Test
     fun cleanCatalogUrl_addsHttpsAndOpds_forBareHostPath() {
-        val actual = OpdsUrlUtils.cleanCatalogUrl("mac-mini.tail1f3687.ts.net/calibre")
+        val actual = OpdsUrlUtils.cleanCatalogUrl("library.example-tailnet.ts.net/calibre")
         assertEquals(
-            "https://mac-mini.tail1f3687.ts.net/calibre/opds",
+            "https://library.example-tailnet.ts.net/calibre/opds",
             actual
         )
     }
 
     @Test
     fun cleanCatalogUrl_addsOpds_forTrailingSlash() {
-        val actual = OpdsUrlUtils.cleanCatalogUrl("mac-mini.tail1f3687.ts.net/calibre/")
+        val actual = OpdsUrlUtils.cleanCatalogUrl("library.example-tailnet.ts.net/calibre/")
         assertEquals(
-            "https://mac-mini.tail1f3687.ts.net/calibre/opds",
+            "https://library.example-tailnet.ts.net/calibre/opds",
             actual
         )
     }
 
     @Test
     fun cleanCatalogUrl_keepsExistingHttpsOpdsUrl() {
-        val actual = OpdsUrlUtils.cleanCatalogUrl("https://mac-mini.tail1f3687.ts.net/calibre/opds")
+        val actual = OpdsUrlUtils.cleanCatalogUrl("https://library.example-tailnet.ts.net/calibre/opds")
         assertEquals(
-            "https://mac-mini.tail1f3687.ts.net/calibre/opds",
+            "https://library.example-tailnet.ts.net/calibre/opds",
             actual
         )
     }
 
     @Test
     fun cleanCatalogUrl_upgradesHttpToHttps() {
-        val actual = OpdsUrlUtils.cleanCatalogUrl("http://mac-mini.tail1f3687.ts.net/calibre/opds")
+        val actual = OpdsUrlUtils.cleanCatalogUrl("http://library.example-tailnet.ts.net/calibre/opds")
         assertEquals(
-            "https://mac-mini.tail1f3687.ts.net/calibre/opds",
+            "https://library.example-tailnet.ts.net/calibre/opds",
             actual
         )
     }
@@ -71,9 +71,9 @@ class OpdsUrlUtilsTest {
 
     @Test
     fun cleanCatalogUrl_trimsWhitespace_beforeNormalizing() {
-        val actual = OpdsUrlUtils.cleanCatalogUrl("  mac-mini.tail1f3687.ts.net/calibre  ")
+        val actual = OpdsUrlUtils.cleanCatalogUrl("  library.example-tailnet.ts.net/calibre  ")
         assertEquals(
-            "https://mac-mini.tail1f3687.ts.net/calibre/opds",
+            "https://library.example-tailnet.ts.net/calibre/opds",
             actual
         )
     }
@@ -89,9 +89,9 @@ class OpdsUrlUtilsTest {
 
     @Test
     fun normalizeHttpsUrl_acceptsValidHttpsUrl() {
-        val actual = OpdsUrlUtils.normalizeHttpsUrl("https://mac-mini.tail1f3687.ts.net/calibre/opds")
+        val actual = OpdsUrlUtils.normalizeHttpsUrl("https://library.example-tailnet.ts.net/calibre/opds")
         assertEquals(
-            "https://mac-mini.tail1f3687.ts.net/calibre/opds",
+            "https://library.example-tailnet.ts.net/calibre/opds",
             actual
         )
     }
