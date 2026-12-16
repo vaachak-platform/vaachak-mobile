@@ -33,7 +33,7 @@ Before building anything with it:
 
    `build-interactive-release.sh` reads the Keychain item `vaachak-release-2026` automatically and only prompts if it is missing. To view it later: `security find-generic-password -s vaachak-release-2026 -w`, or open Keychain Access and search for "Vaachak". The Keychain is not a backup by itself; keep the password manager copy too.
 
-Current production identity (versionCode 4 and later): package `org.vaachak.reader.leisure`, RSA 3072-bit signing certificate SHA-256 `TO BE RECORDED after generating the key`.
+Current production identity (versionCode 4 and later): package `org.vaachak.reader.leisure`, RSA 3072-bit signing certificate SHA-256 `8571718ef15beb7434042fa83846a3a2aba2469487b5f3f99f9326e5453af881` (created 2026-12-16, valid until 2056-12-08, alias `vaachak-release-2026`).
 
 Previous identity (v2.0.0, versionCode 3, retired): certificate SHA-256 `9b2047390e5aa77537b8e8875cdfd3c2c72d0a0715e172a7f77457fc4300f292`, published from `97d604c6ff7cfc56936993af7130a297d89df1b9`. See [release record](product/D91_RELEASE_V2_0_0.md).
 
