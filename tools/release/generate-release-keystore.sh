@@ -47,12 +47,12 @@ printf 'Certificate subject [%s]: ' "$DEFAULT_DNAME"
 IFS= read -r dname
 dname="${dname:-$DEFAULT_DNAME}"
 
-printf '\nChoose a long passphrase and save it in your password manager BEFORE continuing.\n'
-printf 'PKCS#12 uses one password for both the keystore and the key.\n\n'
-IFS= read -r -s -p 'New keystore password (16+ characters): ' store_password
+printf '\nPick a password you will remember and save it in your password manager BEFORE continuing.\n'
+printf 'It cannot be recovered if forgotten. PKCS#12 uses one password for the keystore and the key.\n\n'
+IFS= read -r -s -p 'New keystore password (at least 6 characters): ' store_password
 printf '\n'
-if [[ ${#store_password} -lt 16 ]]; then
-  echo 'ERROR: use at least 16 characters.' >&2
+if [[ ${#store_password} -lt 6 ]]; then
+  echo 'ERROR: keytool needs at least 6 characters.' >&2
   exit 1
 fi
 IFS= read -r -s -p 'Repeat password: ' store_password_again
@@ -93,5 +93,8 @@ Next steps:
 1. Copy the SHA256 fingerprint above into docs/RELEASE_SIGNING.md (it is public, not a secret).
 2. Back up the .p12 file now to at least two offline places (for example an encrypted USB drive
    and your password manager's file attachment). The password alone cannot recreate the key.
-3. Build with: bash tools/release/build-interactive-release.sh
+3. On a Mac, store the password in your login Keychain so the build script can read it
+   (the last -w with no value makes macOS prompt for it, keeping it out of shell history):
+     security add-generic-password -a "$USER" -s vaachak-release-2026 -l "Vaachak release keystore" -w
+4. Build with: bash tools/release/build-interactive-release.sh
 EOF
