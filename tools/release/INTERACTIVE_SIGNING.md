@@ -1,6 +1,6 @@
 # Vaachak: interactive signed release build (GitHub distribution)
 
-> **v2.0.0 status:** The wrapper is already integrated. Do not rerun the historical installer for a normal release. Use the registered v2.0.0 signing key and alias, not the example default unless it matches. See [current signing policy](../../docs/RELEASE_SIGNING.md).
+> **Current status:** The wrapper is already integrated. Do not rerun the historical installer. The v2.0.0 key is retired; create the 2026 key once with `bash tools/release/generate-release-keystore.sh`. The wrapper's defaults now point at that key. See [current signing policy](../../docs/RELEASE_SIGNING.md).
 
 This patch **retains** `org.vaachak.reader.leisure`, your existing `release` signing config, and current app versioning. It does not create or replace any keystore, and does not store passwords in the repository, shell history, or Gradle properties files.
 

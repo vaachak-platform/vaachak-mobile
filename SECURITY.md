@@ -15,7 +15,7 @@ Vaachak is designed for local reading with optional encrypted reading-state sync
 
 Local media imports are bounded and validated; original-file restoration verifies matching content. Interrupted cleanup may leave private residual files; no forensic erasure guarantee. Provider responses are bounded and error messages redacted; do not publish tokens, personal endpoint URLs or reader content in logs, screenshots or issue reports.
 
-Production APKs are signed only on the maintainer's local machine. The v2.0.0 signing identity and checksum are documented in the [installation guide](docs/INSTALL_INSTRUCTIONS.md) and [release record](docs/product/D91_RELEASE_V2_0_0.md). Earlier incompatible signing certificates require a fresh install. No production signing secrets are supplied to CI.
+Production APKs are signed only on the maintainer's local machine. The v2.0.0 signing identity and checksum are documented in the [installation guide](docs/INSTALL_INSTRUCTIONS.md) and [release record](docs/product/D91_RELEASE_V2_0_0.md). The v2.0.0 key is retired because its password was lost; releases after v2.0.0 use a new key documented in [release signing](docs/RELEASE_SIGNING.md) and require a fresh install. Earlier incompatible signing certificates also require a fresh install. No production signing secrets are supplied to CI.
 
 ## Security qualification
 
