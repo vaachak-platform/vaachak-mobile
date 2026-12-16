@@ -1,0 +1,65 @@
+# Release screenshot tour for tools/screenshots/leisure_screenshots.sh.
+#
+# One screen per line:   NAME | COVERS | what to have open on the device
+#   NAME    file name of the screenshot (without .png). Use "-" for an entry that is deliberately
+#           not photographed; then the last column must say why.
+#   COVERS  comma-separated code names this shot shows, so `leisure_screenshots.sh check` can tell
+#           when a new screen has no screenshot yet:
+#             - a composable whose name ends in Screen, Dialog, Sheet or Overlay (e.g. ReaderScreen)
+#             - route:<Screen object> from navigation/VacchakNavigation.kt (e.g. route:Reader)
+#             - settings:<SettingsCategory entry> from ui/settings/SettingsScreen.kt (e.g. settings:COMICS)
+#           Leave it empty for an extra shot of a screen that another line already covers.
+#
+# Use public-domain or permission-cleared sample content. Never show a PIN, key or token draft,
+# a real private hostname, an account name, notifications or personal reading history.
+
+01-welcome            | WelcomeScreen                                   | First launch on a fresh install: multi-user and offline choices
+02-profile-picker     | ProfilePickerScreen                             | Relaunch with Local Multi-User Mode on: the profile picker
+03-books              | MainAppScreen, BookshelfScreen, route:Library   | Books tab, folder view with a few sample covers
+04-books-delete       | DeleteBookDialog                                | Books: a cover's menu > Delete (cancel afterwards)
+05-comics             | ComicShelfScreen                                | Comics tab with CBZ/CBR covers and progress
+06-comic-reader       | ComicReaderScreen                               | A sample comic open, controls showing
+07-audio              | AudioShelfScreen                                | Audio tab, cover grid
+08-audio-remove       | AudioRemoveDialog                               | Audio: a cover's menu > Remove (cancel afterwards)
+09-audio-player       | AudioReaderScreen                               | A sample audiobook open in the player
+10-audio-chapters     | AudioPlayerOverlay                              | Player: tap the chapters icon
+11-audio-settings     | AudioPlaybackSettingsDialog                     | Player: Playback settings (speed, skips, sleep timer)
+12-reader             | ReaderScreen, route:Reader                      | A public-domain EPUB open, toolbar showing
+13-reader-settings    | ReaderSettingsSheet                             | Reader: reading settings, with Book language and the Noto Indic font visible
+14-reader-indic       |                                                 | An Indian-language EPUB (e.g. from Wikisource) open with Noto Indic
+15-reader-search      | BookSearchOverlay                               | Reader: search for a common word, results listed
+16-reader-highlights  | BookHighlightsOverlay                           | Reader: Highlights & Notes with a saved highlight and a saved recap
+17-reader-bookmarks   | BookBookmarksOverlay                            | Reader: bookmarks list with one bookmark
+18-reader-tags        | TagSelectorDialog                               | Reader: select text > Highlight > tag picker
+19-reader-tts         | TtsSettingsBottomSheet                          | Reader: read-aloud settings (voice, speed, pitch)
+20-reader-voice       | MissingVoiceDialog                              | Reader: read aloud a book whose language has no installed voice
+21-ai-explain         | AiBottomSheet                                   | Reader: select text > Explain, answer showing (sample text only)
+22-visualize          |                                                 | Reader: select text > Visualize, generated image showing
+23-highlights         | AllHighlightsScreen, route:Highlights           | Books library: Highlights, with tag filter chips
+24-catalogs           | CatalogBrowserScreen, route:CatalogBrowser      | Catalogs: free libraries and your catalogs
+25-catalog-wikisource |                                                 | Catalogs > Wikisource · Indian languages, a title search with results
+26-catalog-manage     | CatalogManagerScreen, route:CatalogManage       | Settings > Library & Sync > Manage Catalogs
+27-catalog-add        | AddCatalogDialog                                | Manage Catalogs > add catalog form (demo URL only)
+28-settings           | SettingsScreen, route:Settings, settings:GENERAL | Settings tab, General category
+29-settings-library   | settings:CONTENT                                | Settings > Library & Sync
+30-settings-reading   | settings:BOOKS                                  | Settings > Reading & TTS
+31-settings-comics    | settings:COMICS                                 | Settings > Comics
+32-settings-audio     | settings:AUDIO                                  | Settings > Audiobooks
+33-settings-ai        | settings:INTELLIGENCE                           | Settings > AI & Providers
+34-gemini             | AiConfigScreen, route:AiConfig                  | AI & Providers > External Providers: Gemini panel, saved key status, no draft
+35-cloudflare         |                                                 | External Providers scrolled to Cloudflare Workers AI (demo endpoint)
+36-private-gateway    | route:InternalAiConfig                          | AI & Providers > Private AI Gateway, with the example address
+37-reader-profiles    | ReaderProfilesScreen, route:ReaderProfiles      | Settings > General > Reader Profiles
+38-app-appearance     | AppAppearanceScreen, route:AppAppearance        | Settings > General > App-wide Theme
+39-book-appearance    | DefaultAppearanceScreen, route:Appearance       | Settings > Reading & TTS > Default Book Appearance
+40-dictionary         | DictionarySettingsScreen, route:Dictionary      | Settings > Reading & TTS > Dictionary Settings
+41-tts                | TtsSettingsScreen, route:TTS                    | Settings > Reading & TTS > Speech & Narration
+42-library-settings   | LibrarySettingsScreen, route:Bookshelf          | Settings > Library & Sync > Bookshelf Settings
+43-sync               | SyncSettingsScreen, route:SyncSettings          | Settings > Library & Sync > Sync Configuration (no account shown)
+44-login              | LoginScreen, route:Login                        | Sync Configuration > Log In or Register (empty fields)
+45-eink               |                                                 | Optional: a BOOX or other e-ink device, App-wide Theme set to E-ink
+
+# Deliberately not photographed. Remove a line here once the screen is reachable or reproducible.
+-                     | AboutScreen                                     | Not reachable: no navigation leads to it yet
+-                     | SessionHistoryScreen                            | Not reachable: no navigation leads to it yet
+-                     | ChapterErrorOverlay                             | Error state shown only when a chapter fails to load

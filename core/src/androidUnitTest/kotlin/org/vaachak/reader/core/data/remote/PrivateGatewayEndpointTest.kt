@@ -6,8 +6,8 @@ import org.junit.Test
 
 class PrivateGatewayEndpointTest {
     @Test fun acceptsPrivateTailnetGateway() {
-        assertEquals("https://ai-g732.tail1f3687.ts.net:8443/v1",
-            PrivateGatewayEndpoint.normalizedBase("https://ai-g732.tail1f3687.ts.net:8443/v1/"))
+        assertEquals("https://reader.example-tailnet.ts.net:8443/v1",
+            PrivateGatewayEndpoint.normalizedBase("https://reader.example-tailnet.ts.net:8443/v1/"))
         assertEquals("local-chat", PrivateGatewayEndpoint.validatedModel(" local-chat "))
     }
 
@@ -15,10 +15,10 @@ class PrivateGatewayEndpointTest {
         val invalid = listOf(
             "http://192.168.68.67:11434/v1",
             "https://evil.example.com:8443/v1",
-            "https://ai-g732.tail1f3687.ts.net:8443/v1/chat/completions",
-            "https://ai-g732.tail1f3687.ts.net:8443/v1?token=secret",
-            "https://user@ai-g732.tail1f3687.ts.net:8443/v1",
-            "https://ai-g732.tail1f3687.ts.net:443/v1"
+            "https://reader.example-tailnet.ts.net:8443/v1/chat/completions",
+            "https://reader.example-tailnet.ts.net:8443/v1?token=secret",
+            "https://user@reader.example-tailnet.ts.net:8443/v1",
+            "https://reader.example-tailnet.ts.net:443/v1"
         )
         invalid.forEach { address ->
             try { PrivateGatewayEndpoint.normalizedBase(address); fail("Accepted invalid URL") }

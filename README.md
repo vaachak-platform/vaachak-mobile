@@ -29,7 +29,19 @@ Privacy-aware, offline-first Android leisure reader for phones, tablets and e-in
 
 Books, Comics, Audio and Settings are the main tabs. Each media format has its own reader/player. Audio settings do not change EPUB text-to-speech preferences.
 
-**Not shipped:** PDF reading and iOS support. Internal — AI-G732 has a private text-gateway configuration screen, but live gateway acceptance is deferred; do not rely on it as a qualified service.
+**Not shipped:** PDF reading and iOS support.
+
+## New since v2.0.0 (next release)
+
+These are on `main` and will ship in the next release:
+
+| Area | Features |
+| --- | --- |
+| Indian languages | Each EPUB's language is detected (Hindi, Marathi, Sanskrit, Gujarati, Bengali, Tamil, Telugu, English) and can be corrected under **Book language**; library language filter; bundled **Noto Indic** fonts; read-aloud uses a voice for the book's language, remembers your choice and offers to install a missing voice |
+| Catalogs | **Wikisource · Indian languages**: search by title and download as EPUB |
+| AI | **Private AI Gateway** (optional, for your own AI server over Tailscale): guided setup, model discovery, connection check and a synthetic response test. Live gateway acceptance is still deferred; do not rely on it as a qualified service |
+
+See the [user guide](docs/USER_GUIDE.md) for how to use each one.
 
 ## Privacy and providers
 
@@ -65,6 +77,7 @@ Android CI, lint/static analysis, SonarCloud, CodeQL and MobSF qualify changes. 
 - [Installation](docs/INSTALL_INSTRUCTIONS.md) — APK verification and installation.
 - [Google Gemini setup](docs/GEMINI_SETUP.md) and [Cloudflare Worker setup](integrations/cloudflare-worker/README.md).
 - [v2.0.0 screenshot gallery](docs/images/v2.0.0/README.md) — actual production app screenshots as captured.
+- [Screenshot tour](docs/screens.txt) — every screen to capture for a release; `bash tools/screenshots/leisure_screenshots.sh device` walks it over adb, and CI runs `check` so a new screen cannot be left out.
 - [Architecture](ARCHITECTURE.md) and [security](SECURITY.md).
 - [Roadmap](ROADMAP.md) — shipped scope and future priorities.
 - [Release record](docs/product/D91_RELEASE_V2_0_0.md) — evidence, limitations and published artifact.

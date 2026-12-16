@@ -97,8 +97,8 @@ class SettingsDestinationsInstrumentedTest {
         compose.runOnIdle { assertTrue(requireNotNull(navController).popBackStack()) }
         select(Tid.Settings.tabIntelligence)
         assertProviderMenu()
-        compose.onNodeWithContentDescription("Internal — AI-G732, Private Tailscale text gateway").performScrollTo().performClick()
-        compose.onNodeWithText("Internal — AI-G732").assertExists()
+        compose.onNodeWithContentDescription("Private AI Gateway, Your own AI server over Tailscale").performScrollTo().performClick()
+        compose.onNodeWithText("Private AI Gateway").assertExists()
         compose.onNodeWithTag("ai_config_internal_panel").assertExists()
         compose.onNodeWithTag("ai_config_gemini_panel").assertDoesNotExist()
         compose.onNodeWithTag("ai_config_cloudflare_panel").assertDoesNotExist()
@@ -108,7 +108,7 @@ class SettingsDestinationsInstrumentedTest {
 
     private fun assertProviderMenu() {
         compose.onNodeWithContentDescription("External Providers, Gemini text and Cloudflare Visualize").assertExists()
-        compose.onNodeWithContentDescription("Internal — AI-G732, Private Tailscale text gateway").assertExists()
+        compose.onNodeWithContentDescription("Private AI Gateway, Your own AI server over Tailscale").assertExists()
         compose.onNodeWithContentDescription("Gemini Integration, Manage API keys for Global Recall and Smart Summaries").assertDoesNotExist()
         compose.onNodeWithContentDescription("Cloudflare Visualize, Configure the direct image provider").assertDoesNotExist()
         compose.onNodeWithContentDescription("Private Text Gateway, Optional self-hosted text provider settings").assertDoesNotExist()

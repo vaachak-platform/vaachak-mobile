@@ -607,7 +607,7 @@ fun IntelligenceSettingsTab(
                             }
                         }
                     }, modifier = Modifier.tid("ai_provider_${choice.name.lowercase()}"))
-                Text(if (choice == AiTextProvider.PRIVATE_GATEWAY) "Homelab AI Gateway" else "Google Gemini")
+                Text(if (choice == AiTextProvider.PRIVATE_GATEWAY) PRIVATE_GATEWAY_LABEL else "Google Gemini")
             }
         }
         Text(if (!ready) "Loading active model…" else "Active model: " + (if (active == AiTextProvider.PRIVATE_GATEWAY) state.aiConfig.gatewayModel else geminiModel).ifBlank { "Not configured" })
@@ -623,8 +623,8 @@ fun IntelligenceSettingsTab(
         )
         SettingsTile(
             icon = Icons.Default.CloudQueue,
-            title = "Internal — AI-G732",
-            subtitle = "Private Tailscale text gateway",
+            title = PRIVATE_GATEWAY_LABEL,
+            subtitle = "Your own AI server over Tailscale",
             onClick = { navController.navigate(Screen.InternalAiConfig.route) }
         )
     }

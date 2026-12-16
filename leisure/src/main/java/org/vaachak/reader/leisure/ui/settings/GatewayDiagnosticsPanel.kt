@@ -40,8 +40,8 @@ internal fun GatewayDiagnosticsPanel(enabled: Boolean, onTest: suspend () -> Gat
         Text("Test Connection")
     }
     Text(
-        if (enabled) message else "Save Gateway settings and disable Offline Mode before testing.",
+        if (enabled) message else "Save the gateway settings and turn off Offline Mode before testing.",
         modifier = Modifier.tid("ai_config_gateway_test_status")
     )
-    Text("Checks the optional model catalog only. No reading text is sent. Not an inference test.")
+    Text("Checks that the gateway answers and lists your model. No reading text is sent, and it does not generate a reply.")
 }

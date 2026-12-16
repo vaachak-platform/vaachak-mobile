@@ -44,8 +44,8 @@ class CatalogViewModelUrlHardeningTest {
     }
 
     @Test fun addCatalog_defaultsBlankTitleAndForcesHttpsOpdsUrl() = runTest(mainDispatcherRule.dispatcher.scheduler) {
-        check(model().saveCatalog(null, "", "mac-mini.tail1f3687.ts.net/calibre", CatalogCredentialAction.REMOVE, null, null).await().isSuccess)
-        coVerify(exactly = 1) { repository.saveCatalog(null, "Library", "https://mac-mini.tail1f3687.ts.net/calibre/opds", CatalogCredentialAction.REMOVE, null, null) }
+        check(model().saveCatalog(null, "", "library.example-tailnet.ts.net/calibre", CatalogCredentialAction.REMOVE, null, null).await().isSuccess)
+        coVerify(exactly = 1) { repository.saveCatalog(null, "Library", "https://library.example-tailnet.ts.net/calibre/opds", CatalogCredentialAction.REMOVE, null, null) }
     }
 
     @Test fun addCatalog_keepsGutendexBooksUrlWithoutAppendingOpds() = runTest(mainDispatcherRule.dispatcher.scheduler) {

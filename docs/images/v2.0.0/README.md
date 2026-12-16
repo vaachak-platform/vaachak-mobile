@@ -1,6 +1,6 @@
 # Vaachak v2.0.0 screenshots
 
-Capture actual production screens from v2.0.0, not debug builds or another reader. Use public-domain or permission-cleared demo content. Never show a PIN, key/token draft, private endpoint, account name, notification or personal reading history. Review images before staging. Missing screenshots are intentionally listed without broken links.
+Capture actual production screens from v2.0.0, not debug builds or another reader. Use public-domain or permission-cleared demo content. Never show a PIN, key/token draft, private endpoint, account name, notification or personal reading history. Review images before staging. Missing screenshots are intentionally listed without broken links. For the next release, capture the full tour in [docs/screens.txt](../../screens.txt) with `bash tools/screenshots/leisure_screenshots.sh device`.
 
 ## Books library
 

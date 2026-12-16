@@ -9,10 +9,11 @@
 | EPUB, Comics, Audio | Shipped; maintenance and fixes from real use |
 | Unified Settings and library | Shipped; e-ink/accessibility improvements as needed |
 | Gemini, Cloudflare | Shipped; maintain compatibility, model selection and provider diagnostics |
-| Internal AI-G732 | Configuration exists; live acceptance deferred until gateway readiness |
+| Private AI Gateway | Guided setup, model discovery and diagnostics on `main`; live acceptance deferred until gateway readiness |
 | PDF | Planned, not supported by v2.0.0 Books picker/reader |
 | iOS, additional media AI | Future work; no delivery dates committed |
-| Sync, OPDS, TTS, Indian languages | Ongoing maintenance and accessibility improvements |
+| Indian languages | On `main` for the next release: language detection and override, Noto Indic fonts, per-language read-aloud voices, Wikisource catalog |
+| Sync, OPDS, TTS | Ongoing maintenance and accessibility improvements |
 
 See [release evidence](docs/product/D91_RELEASE_V2_0_0.md) for what was actually verified, signing transition and limits. The owner-approved release scope excludes development-version AI migration and the live unfinished gateway. Existing CI/security gates stay unchanged. Retain the current production package and registered signing certificate for future updates; increase versionCode for each new published APK. Use local signing and manual publication.
 

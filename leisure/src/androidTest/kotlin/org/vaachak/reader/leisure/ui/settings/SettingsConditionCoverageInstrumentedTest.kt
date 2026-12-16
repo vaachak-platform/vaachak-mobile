@@ -48,7 +48,7 @@ class SettingsConditionCoverageInstrumentedTest {
             "External Providers, Gemini text and Cloudflare Visualize"
         ).assertExists()
         compose.onNodeWithContentDescription(
-            "Internal — AI-G732, Private Tailscale text gateway"
+            "Private AI Gateway, Your own AI server over Tailscale"
         ).assertExists()
         compose.onNodeWithContentDescription(
             "Gemini Integration, Manage API keys for Global Recall and Smart Summaries"
@@ -77,7 +77,7 @@ class SettingsConditionCoverageInstrumentedTest {
             "External Providers, Gemini text and Cloudflare Visualize"
         ).assertExists()
         compose.onNodeWithContentDescription(
-            "Internal — AI-G732, Private Tailscale text gateway"
+            "Private AI Gateway, Your own AI server over Tailscale"
         ).assertExists()
         compose.onNodeWithContentDescription(
             "Gemini Integration, Manage API keys for Global Recall and Smart Summaries"
