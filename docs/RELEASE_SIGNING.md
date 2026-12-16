@@ -6,10 +6,10 @@ The password for the v2.0.0 keystore (certificate SHA-256 `9b2047390e5aa77537b8e
 
 What this means:
 
-- Leisure ships only as an APK on GitHub Releases, not Google Play, so there is no Play App Signing to reset an upload key, and no APK Signature Scheme v3 rotation is possible because rotation must be signed by the old key.
-- Android refuses to install an APK over an existing one signed by a different certificate. Everyone on v2.0.0 or earlier must **uninstall and then install** the next release. Uninstalling deletes app-private data (profiles, imported media, local reading state, saved provider credentials). Sync covers supported reading state only; it is not a full backup. Release notes must say this prominently.
+- Leisure ships only as an APK on GitHub Releases, not Google Play, so there is no Play App Signing upload-key reset, and APK Signature Scheme v3 rotation is impossible because it must be signed by the old key.
+- The maintainer confirmed on 2026-12-16 that v2.0.0 had no installs, so no users need to uninstall and reinstall. Anyone who did sideload v2.0.0 would have to uninstall it before installing a later release.
 - The package ID `org.vaachak.reader.leisure` is kept.
-- If the package is registered for Android developer verification, add the new certificate to the package in the Android Developer Console before publishing, so installs on certified devices are not blocked. The console allows more than one signing key per package.
+- If the package is registered for Android developer verification, add the new certificate to the package in the Android Developer Console before publishing. The console allows more than one signing key per package.
 - Treat `9b2047…f292` as **retired**. Do not compare new builds against it.
 
 ### Create the new key (once, on the maintainer's computer)
@@ -45,7 +45,7 @@ The wrapper builds `:leisure:assembleRelease` using the existing configuration. 
 ## Verify and publish
 
 1. Verify the exact APK using Android SDK Build Tools: `apksigner verify --verbose --print-certs <apk>`; match the current production fingerprint above. Inspect package, version and non-debuggable metadata using `aapt dump badging <apk>`.
-2. Smoke-test the signed production APK (not only debug), including any changed network/serialization paths. For the first release with the 2026 key, test the uninstall-then-install path from v2.0.0 and confirm the release notes warn about data loss. For later same-certificate updates use `adb install -r` and confirm reading data is preserved.
+2. Smoke-test the signed production APK (not only debug), including any changed network/serialization paths. For updates signed with the same key use `adb install -r` and confirm reading data is preserved.
 3. Create and check `SHA256SUMS.txt` beside the intended APK: `shasum -a 256 <apk> > SHA256SUMS.txt` and `shasum -a 256 -c SHA256SUMS.txt`.
 4. Create a GitHub release draft with the intended version tag, verified source commit, APK and checksum. Include actual acceptance results and limitations. Review and publish manually; verify uploaded asset digest and tag target.
 

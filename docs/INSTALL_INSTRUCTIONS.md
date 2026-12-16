@@ -9,10 +9,6 @@ Android 11 (API 30) or newer. Vaachak is distributed as a locally signed APK thr
 - Published APK SHA-256: `82d4335e304d93970fee06bd8e0f8ba7e34927f1467fbad6afa59e049de7dd20`
 - Registered signing certificate SHA-256: `9b2047390e5aa77537b8e8875cdfd3c2c72d0a0715e172a7f77457fc4300f292`
 
-## Signing key change after v2.0.0
-
-The release after v2.0.0 is signed with a new key because the v2.0.0 signing key can no longer be used. It will not install over v2.0.0. Before you install it, save anything you need (original book, comic and audio files, provider credentials, and run **Sync Now** if you use sync), uninstall v2.0.0, then install the new APK. Check the new certificate fingerprint in [release signing](RELEASE_SIGNING.md).
-
 ## Before upgrading
 
 v2.0.0 adopts a registered signing certificate. An older production APK signed with a different certificate cannot normally be updated in place. Before uninstalling, preserve any needed reading data, original files, and provider credentials in a safe place. App-private media, profiles and local reading state can be lost by uninstalling. Sync is not a complete backup. Development-version credential migration is not supported.

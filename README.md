@@ -43,7 +43,7 @@ Use local EPUB files or an HTTPS OPDS catalog, including a self-hosted Calibre C
 
 ## Install or upgrade
 
-The v2.0.0 package is `org.vaachak.reader.leisure`, versionCode 3. It uses the registered production signing certificate adopted for this release. Older installations signed with a different certificate cannot update in place: preserve any required reading data before uninstalling. The release after v2.0.0 is signed with a new key, so v2.0.0 must be uninstalled first; see [release signing](docs/RELEASE_SIGNING.md). Debug builds use a separate `.debug` application ID. See the [installation guide](docs/INSTALL_INSTRUCTIONS.md).
+The v2.0.0 package is `org.vaachak.reader.leisure`, versionCode 3. It uses the registered production signing certificate adopted for this release. Older installations signed with a different certificate cannot update in place: preserve any required reading data before uninstalling. Debug builds use a separate `.debug` application ID. See the [installation guide](docs/INSTALL_INSTRUCTIONS.md).
 
 ## Development
 
