@@ -1,6 +1,6 @@
-# Vaachak Mobile architecture — v2.0.0
+# Vaachak Mobile architecture — v3.0.0
 
-This is the released Android architecture, not a claim that all historical acceptance cases were executed. See [release evidence](docs/product/D91_RELEASE_V2_0_0.md).
+This is the released Android architecture, not a claim that all historical acceptance cases were executed. See release evidence for [v3.0.0](docs/product/D92_RELEASE_V3_0_0.md) and [v2.0.0](docs/product/D91_RELEASE_V2_0_0.md).
 
 ## Modules and navigation
 

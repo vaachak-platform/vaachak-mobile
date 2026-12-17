@@ -5,8 +5,8 @@ android-targetSdk = "36"
 android-minSdk = "30"
 
 # -- App Versioning --
-app-versionCode = "3"
-app-versionName = "2.0.0"
+app-versionCode = "4"
+app-versionName = "3.0.0"
 
 # -- Kotlin / Java --
 kotlin = "2.3.10"

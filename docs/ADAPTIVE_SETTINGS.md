@@ -1,4 +1,4 @@
-# Adaptive Settings for E-Ink Readers and Phones — v2.0.0
+# Adaptive Settings for E-Ink Readers and Phones — v3.0.0
 
 Settings responds to available app window width, font scale and theme, not a specific manufacturer. Narrow windows show categories and a detail screen; wide windows show category and detail panes. The design targets two panes at 720dp, increasing to 920dp for font scale >=1.3, with a 288dp category pane and constrained detail width. See the [user guide](USER_GUIDE.md) for current navigation.
 

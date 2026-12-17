@@ -1,6 +1,6 @@
-# Cloudflare Workers AI — Vaachak v2.0.0
+# Cloudflare Workers AI — Vaachak v3.0.0
 
-[User guide](../../docs/USER_GUIDE.md) · [Vaachak v2.0.0 release](https://github.com/vaachak-platform/vaachak-mobile/releases/tag/v2.0.0)
+[User guide](../../docs/USER_GUIDE.md) · [Vaachak v3.0.0 release](https://github.com/vaachak-platform/vaachak-mobile/releases/tag/v3.0.0)
 
 Vaachak's **Visualize** action sends selected EPUB text to a user-configured HTTPS image endpoint. Gemini and Private AI Gateway are separate text providers; neither is required to use Cloudflare images. Offline Mode blocks network AI.
 
@@ -124,7 +124,7 @@ This checks only the wire response and image signature, not full bitmap decoding
 
 ## 4. Configure the released Android app
 
-1. Install the [published v2.0.0 APK](https://github.com/vaachak-platform/vaachak-mobile/releases/tag/v2.0.0), not an earlier unpublished v2.0.0 build.
+1. Install the [published v3.0.0 APK](https://github.com/vaachak-platform/vaachak-mobile/releases/tag/v3.0.0) or later; the request contract is unchanged since v2.0.0.
 2. Use an eligible unlocked device with a secure Android screen lock and the intended reader profile. Turn off **Settings → General → Offline Mode** when you choose to use online AI.
 3. Open **Settings → AI & Providers → External Providers** and scroll to **Cloudflare Workers AI**.
 4. Enter the final HTTPS endpoint in **Cloudflare AI URL**. Enter the Worker-specific secret (without the `Bearer ` prefix) in **New credential** and choose **Save credential**, or confirm **Replace credential** for an existing value. Leave the field blank to retain a saved credential.
