@@ -33,3 +33,6 @@ secrets.properties
 AppConfig.kt
 AppConfig.example.kt
 /screenshots/
+
+# Locally staged release artifacts
+/dist/

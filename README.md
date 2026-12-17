@@ -12,36 +12,26 @@
 
 Privacy-aware, offline-first Android leisure reader for phones, tablets and e-ink devices. Vaachak keeps leisure reading separate from study and work.
 
-**Current production release: [v2.0.0](https://github.com/vaachak-platform/vaachak-mobile/releases/tag/v2.0.0)** — Android 11 (API 30) or newer.
+**Current production release: [v3.0.0](https://github.com/vaachak-platform/vaachak-mobile/releases/tag/v3.0.0)** — Android 11 (API 30) or newer.
 
-[Download APK](https://github.com/vaachak-platform/vaachak-mobile/releases/download/v2.0.0/LeisureVaachak-v2.0.0-release.apk) · [Installation and checksum verification](docs/INSTALL_INSTRUCTIONS.md) · [User guide](docs/USER_GUIDE.md) · [Screenshots](docs/images/v2.0.0/README.md)
+[Download APK](https://github.com/vaachak-platform/vaachak-mobile/releases/download/v3.0.0/LeisureVaachak-v3.0.0-release.apk) · [Installation and checksum verification](docs/INSTALL_INSTRUCTIONS.md) · [User guide](docs/USER_GUIDE.md) · [Release notes](docs/releases/v3.0.0.md) · [Screenshots](docs/images/v2.0.0/README.md)
 
-## Available in v2.0.0
+## Available in v3.0.0
 
 | Area | Features |
 | --- | --- |
 | Books | EPUB import, cover library, reading progress, bookmarks, highlights, typography, search, TOC and on-device text-to-speech |
+| Indian languages | Each EPUB's language is detected (Hindi, Marathi, Sanskrit, Gujarati, Bengali, Tamil, Telugu, English) and can be corrected under **Book language**; library language filter; bundled **Noto Indic** fonts; read-aloud uses a voice for the book's language, remembers your choice and offers to install a missing voice |
+| Catalogs | Personal OPDS catalogs, and **Wikisource · Indian languages**: search by title and download as EPUB |
 | Comics | CBZ/CBR and image-folder import; left-to-right, right-to-left, vertical pager, continuous and webtoon layouts; zoom, per-title preferences and media relinking |
 | Audio | Local audiobook files/folders, cover grid, continue listening, chapter navigation, seek, playback speed, skip intervals, sleep timer, background playback and original-file recovery |
-| AI | Bring your own Google Gemini key for Explain, Who, Recap and Recall; separate Cloudflare Worker endpoint/token for Visualize; saved model selection and explicit provider diagnostics |
-| Privacy | Local reader profiles and optional profile PIN, separate encrypted AI credentials, Offline Mode, encrypted reading-state sync, personal OPDS catalogs |
-| Accessibility | E-ink theme, responsive settings, adjustable reading typography, local dictionaries and Android TTS voices (including Hindi/Gujarati where installed and supported) |
+| AI | Bring your own Google Gemini key for Explain, Who, Recap and Recall; separate Cloudflare Worker endpoint/token for Visualize; model selection, provider diagnostics and a synthetic response test. Optional **Private AI Gateway** for your own AI server over Tailscale, with guided setup (live gateway acceptance is still deferred; do not rely on it as a qualified service) |
+| Privacy | Local reader profiles and optional profile PIN, separate encrypted AI credentials, Offline Mode, encrypted reading-state sync |
+| Accessibility | E-ink theme, responsive settings, adjustable reading typography, local dictionaries and Android TTS voices |
 
-Books, Comics, Audio and Settings are the main tabs. Each media format has its own reader/player. Audio settings do not change EPUB text-to-speech preferences.
+Books, Comics, Audio and Settings are the main tabs. Each media format has its own reader/player. Audio settings do not change EPUB text-to-speech preferences. See the [user guide](docs/USER_GUIDE.md) for how to use each feature.
 
-**Not shipped:** PDF reading and iOS support.
-
-## New since v2.0.0 (next release)
-
-These are on `main` and will ship in the next release:
-
-| Area | Features |
-| --- | --- |
-| Indian languages | Each EPUB's language is detected (Hindi, Marathi, Sanskrit, Gujarati, Bengali, Tamil, Telugu, English) and can be corrected under **Book language**; library language filter; bundled **Noto Indic** fonts; read-aloud uses a voice for the book's language, remembers your choice and offers to install a missing voice |
-| Catalogs | **Wikisource · Indian languages**: search by title and download as EPUB |
-| AI | **Private AI Gateway** (optional, for your own AI server over Tailscale): guided setup, model discovery, connection check and a synthetic response test. Live gateway acceptance is still deferred; do not rely on it as a qualified service |
-
-See the [user guide](docs/USER_GUIDE.md) for how to use each one.
+**Not shipped:** PDF reading (including OCR for scanned PDFs) and iOS support.
 
 ## Privacy and providers
 
@@ -55,7 +45,7 @@ Use local EPUB files or an HTTPS OPDS catalog, including a self-hosted Calibre C
 
 ## Install or upgrade
 
-The v2.0.0 package is `org.vaachak.reader.leisure`, versionCode 3. It uses the registered production signing certificate adopted for this release. Older installations signed with a different certificate cannot update in place: preserve any required reading data before uninstalling. Debug builds use a separate `.debug` application ID. See the [installation guide](docs/INSTALL_INSTRUCTIONS.md).
+The v3.0.0 package is `org.vaachak.reader.leisure`, versionCode 4. It is signed with a new production key (certificate SHA-256 `8571718e…af881`), so it does not install over v2.0.0: uninstall v2.0.0 first. Debug builds use a separate `.debug` application ID. See the [installation guide](docs/INSTALL_INSTRUCTIONS.md).
 
 ## Development
 
@@ -69,14 +59,15 @@ cd vaachak-mobile
 ./gradlew :leisure:assembleDebug
 ```
 
-Android CI, lint/static analysis, SonarCloud, CodeQL and MobSF qualify changes. Production signing and publication are local/manual; no production signing secret belongs in CI. Maintainers use `bash tools/release/build-interactive-release.sh`; see [release signing](docs/RELEASE_SIGNING.md).
+Android CI, lint/static analysis, SonarCloud, CodeQL and MobSF qualify changes. Production signing and publication are local/manual; no production signing secret belongs in CI. Maintainers release with `bash tools/release/publish-release.sh <version>`; see [release signing](docs/RELEASE_SIGNING.md).
 
 ## Documentation
 
 - [User guide](docs/USER_GUIDE.md) — setup, library, media controls, AI and troubleshooting.
 - [Installation](docs/INSTALL_INSTRUCTIONS.md) — APK verification and installation.
 - [Google Gemini setup](docs/GEMINI_SETUP.md) and [Cloudflare Worker setup](integrations/cloudflare-worker/README.md).
-- [v2.0.0 screenshot gallery](docs/images/v2.0.0/README.md) — actual production app screenshots as captured.
+- [Release notes for v3.0.0](docs/releases/v3.0.0.md) and [release record](docs/product/D92_RELEASE_V3_0_0.md).
+- [v2.0.0 screenshot gallery](docs/images/v2.0.0/README.md) — production screenshots from v2.0.0; v3.0.0 screens are captured with the tour below.
 - [Screenshot tour](docs/screens.txt) — every screen to capture for a release; `bash tools/screenshots/leisure_screenshots.sh device` walks it over adb, and CI runs `check` so a new screen cannot be left out.
 - [Architecture](ARCHITECTURE.md) and [security](SECURITY.md).
 - [Roadmap](ROADMAP.md) — shipped scope and future priorities.

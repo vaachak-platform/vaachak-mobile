@@ -1,6 +1,6 @@
 # Vaachak Mobile roadmap
 
-**Current release:** [v2.0.0](https://github.com/vaachak-platform/vaachak-mobile/releases/tag/v2.0.0), published November 28, 2026 (US Eastern time). D90 and D91 are closed. This section supersedes the pre-release delivery plan below; historical acceptance rows are not automatically promoted to PASS.
+**Current release:** [v3.0.0](https://github.com/vaachak-platform/vaachak-mobile/releases/tag/v3.0.0) ([release record](docs/product/D92_RELEASE_V3_0_0.md)). Previous: v2.0.0, published November 28, 2026 (US Eastern time); D90 and D91 are closed. This section supersedes the pre-release delivery plan below; historical acceptance rows are not automatically promoted to PASS.
 
 ## Current priorities
 
@@ -9,13 +9,13 @@
 | EPUB, Comics, Audio | Shipped; maintenance and fixes from real use |
 | Unified Settings and library | Shipped; e-ink/accessibility improvements as needed |
 | Gemini, Cloudflare | Shipped; maintain compatibility, model selection and provider diagnostics |
-| Private AI Gateway | Guided setup, model discovery and diagnostics on `main`; live acceptance deferred until gateway readiness |
-| PDF | Planned, not supported by v2.0.0 Books picker/reader |
+| Private AI Gateway | Guided setup, model discovery and diagnostics shipped in v3.0.0; live acceptance deferred until gateway readiness |
+| PDF | Planned, not supported by v3.0.0 Books picker/reader; OCR for scanned PDFs moved to a later release |
 | iOS, additional media AI | Future work; no delivery dates committed |
-| Indian languages | On `main` for the next release: language detection and override, Noto Indic fonts, per-language read-aloud voices, Wikisource catalog |
+| Indian languages | Shipped in v3.0.0: language detection and override, Noto Indic fonts, per-language read-aloud voices, Wikisource catalog |
 | Sync, OPDS, TTS | Ongoing maintenance and accessibility improvements |
 
-See [release evidence](docs/product/D91_RELEASE_V2_0_0.md) for what was actually verified, signing transition and limits. The owner-approved release scope excludes development-version AI migration and the live unfinished gateway. Existing CI/security gates stay unchanged. Retain the current production package and registered signing certificate for future updates; increase versionCode for each new published APK. Use local signing and manual publication.
+See release evidence for [v3.0.0](docs/product/D92_RELEASE_V3_0_0.md) and [v2.0.0](docs/product/D91_RELEASE_V2_0_0.md) for what was actually verified, signing changes and limits. The owner-approved release scope excludes development-version AI migration and the live unfinished gateway. Existing CI/security gates stay unchanged. Retain the current production package and the 2026 signing certificate for future updates; increase versionCode for each new published APK. Use local signing and manual publication.
 
 The [acceptance matrix](docs/product/ACCEPTANCE_MATRIX.csv) remains historical case-level evidence; pending compound cases have not been silently converted to passing. Update individual cases only with supporting evidence. The historical plan below is preserved for traceability, not a current requirement to repeat the release or implement already shipped features.
 

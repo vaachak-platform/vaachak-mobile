@@ -1,6 +1,6 @@
-# Vaachak v2.0.0 user guide
+# Vaachak v3.0.0 user guide
 
-For Android 11 and later. Start with the [installation guide](INSTALL_INSTRUCTIONS.md). The [v2.0.0 screenshot gallery](images/v2.0.0/README.md) follows the screens below; features marked as added after v2.0.0 are in the next release. Screens vary with window width, theme and font scale.
+For Android 11 and later. Start with the [installation guide](INSTALL_INSTRUCTIONS.md). The [v2.0.0 screenshot gallery](images/v2.0.0/README.md) follows most screens below; features marked as new in v3.0.0 are not in that gallery. Screens vary with window width, theme and font scale.
 
 ## 1. First launch and library navigation
 
@@ -16,9 +16,9 @@ In **Settings → General**, use **Reader Profiles** and **Local Multi-User Mode
 4. Open reading settings to adjust theme, font, size, layout, line/paragraph spacing and margins. Turn off publisher styles when custom typography controls require it. Default appearance is configured in **Settings → Reading & TTS → Default Book Appearance**.
 5. Use **Speech & Narration** under Reading & TTS for Android text-to-speech preferences. Available languages, voices and offline support depend on installed TTS engines and voice data.
 
-PDF is not a supported Books import/reader format in v2.0.0. Do not rename PDF files to EPUB.
+PDF is not a supported Books import/reader format in v3.0.0. Do not rename PDF files to EPUB.
 
-### Books in Indian languages (added after v2.0.0)
+### Books in Indian languages (new in v3.0.0)
 
 Leisure reads Hindi, Marathi, Sanskrit, Gujarati, Bengali, Tamil and Telugu EPUBs, as well as English.
 
@@ -79,7 +79,7 @@ See the [dedicated Gemini setup guide](GEMINI_SETUP.md) for eligibility, API key
 
 ### Private AI Gateway (your own text gateway)
 
-Use this only if you run your own AI text server and reach it over [Tailscale](https://tailscale.com/). It is not a hosted service supplied with Vaachak, it handles Explain, Who, Recap and Recall only (not Visualize), and live acceptance was deferred for v2.0.0. Leave Gemini active unless you have a gateway you have tested yourself. The app never silently falls back to another provider.
+Use this only if you run your own AI text server and reach it over [Tailscale](https://tailscale.com/). It is not a hosted service supplied with Vaachak, it handles Explain, Who, Recap and Recall only (not Visualize), and live acceptance is still deferred in v3.0.0. Leave Gemini active unless you have a gateway you have tested yourself. The app never silently falls back to another provider.
 
 Before you start, make sure Tailscale is running on this device and your gateway is reachable on your tailnet. Then open **Settings → AI & Providers → Private AI Gateway** and follow the numbered steps on the screen:
 
@@ -117,7 +117,7 @@ The six Settings categories are **General**, **Library & Sync**, **Reading & TTS
 | APK cannot update | Different signing certificate or version. Verify the download; back up required local data before removing an incompatible installation. |
 | AI actions unavailable | Offline Mode, active profile, secure unlocked device, saved credentials and selected text model. |
 | Gemini catalog works but inference fails | Save a supported model and run its inference test; check quota or billing (including 402/429). |
-| Cloudflare 400/404 | Confirm v2.0.0 is the final published build and check endpoint/request contract. Run its saved image test; try a short permitted excerpt. |
+| Cloudflare 400/404 | Confirm you are on the published v3.0.0 build and check endpoint/request contract. Run its saved image test; try a short permitted excerpt. |
 | 401/403 | Check provider token/key and permissions; replace only if needed. |
 | Private AI Gateway checks unavailable | The gateway screen names the missing step: Offline Mode on, gateway not chosen as the text provider, access key not saved, or unsaved changes. Also check that Tailscale is connected on this device. |
 | Media missing/corrupt | Use comic relink or audio restore with matching originals; inspect audio local storage. Do not clear app data to troubleshoot. |

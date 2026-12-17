@@ -33,28 +33,33 @@ Before building anything with it:
 
    `build-interactive-release.sh` reads the Keychain item `vaachak-release-2026` automatically and only prompts if it is missing. To view it later: `security find-generic-password -s vaachak-release-2026 -w`, or open Keychain Access and search for "Vaachak". The Keychain is not a backup by itself; keep the password manager copy too.
 
-Current production identity (versionCode 4 and later): package `org.vaachak.reader.leisure`, RSA 3072-bit signing certificate SHA-256 `TO BE RECORDED after generating the key`.
+Current production identity (versionCode 4 and later): package `org.vaachak.reader.leisure`, RSA 3072-bit signing certificate SHA-256 `8571718ef15beb7434042fa83846a3a2aba2469487b5f3f99f9326e5453af881` (created 2026-12-16, valid until 2056-12-08, alias `vaachak-release-2026`).
 
 Previous identity (v2.0.0, versionCode 3, retired): certificate SHA-256 `9b2047390e5aa77537b8e8875cdfd3c2c72d0a0715e172a7f77457fc4300f292`, published from `97d604c6ff7cfc56936993af7130a297d89df1b9`. See [release record](product/D91_RELEASE_V2_0_0.md).
 
-## Local build
+## Release a version
 
-The repository already has the interactive wrapper. From a clean, reviewed release source revision with the intended version and green CI:
+From a clean, up-to-date `main` with green CI, the version bumped in `gradle/libs.versions.toml` and release notes in `docs/releases/v<version>.md`:
 
 ```bash
-bash tools/release/build-interactive-release.sh
+bash tools/release/publish-release.sh 3.0.0
 ```
 
-Enter the current production keystore path, its alias and password in the hidden prompts (the defaults match the 2026 key created above). Keep protected offline backups. Do not commit or upload keys/passwords, put passwords in command-line arguments, or re-sign the output. See [interactive signing](../tools/release/INTERACTIVE_SIGNING.md).
+The script:
 
-The wrapper builds `:leisure:assembleRelease` using the existing configuration. Production is minified and not debuggable. Verify the actual artifact in `leisure/build/outputs/apk/release/`; use `output-metadata.json` to locate the intended APK if necessary.
+1. Refuses to run unless you are on `main`, the tree is clean and matches `origin/main`, the tag does not exist yet, the version matches `gradle/libs.versions.toml` and the notes file exists.
+2. Builds `:leisure:assembleRelease` through `build-interactive-release.sh` (keystore password from the macOS Keychain or a hidden prompt; see [interactive signing](../tools/release/INTERACTIVE_SIGNING.md)).
+3. Verifies with `apksigner` that the APK has exactly one signer whose certificate matches the **Current production identity** fingerprint above, and with `aapt` that package, versionName and versionCode are right and the APK is not debuggable. Any mismatch stops the release.
+4. Copies the APK to `dist/v<version>/` (git-ignored), writes and checks `SHA256SUMS.txt`, and prints the values for the release record.
+5. Asks before creating a **draft** GitHub release (`gh release create --draft`) tagged at the verified commit with the APK, checksum and notes. Publishing the draft is a manual step.
 
-## Verify and publish
+Then:
 
-1. Verify the exact APK using Android SDK Build Tools: `apksigner verify --verbose --print-certs <apk>`; match the current production fingerprint above. Inspect package, version and non-debuggable metadata using `aapt dump badging <apk>`.
-2. Smoke-test the signed production APK (not only debug), including any changed network/serialization paths. For updates signed with the same key use `adb install -r` and confirm reading data is preserved.
-3. Create and check `SHA256SUMS.txt` beside the intended APK: `shasum -a 256 <apk> > SHA256SUMS.txt` and `shasum -a 256 -c SHA256SUMS.txt`.
-4. Create a GitHub release draft with the intended version tag, verified source commit, APK and checksum. Include actual acceptance results and limitations. Review and publish manually; verify uploaded asset digest and tag target.
+- Smoke-test the exact APK from `dist/` on a phone and an e-ink device, including changed network/serialization paths. For same-certificate updates use `adb install -r` and confirm reading data is preserved.
+- Review and publish the draft on GitHub; check the uploaded asset digest and tag target.
+- Fill in the release record (`docs/product/D92_RELEASE_V3_0_0.md` for v3.0.0) and commit it.
+
+`build-interactive-release.sh` on its own still builds a signed APK without the checks. Do not re-sign the output.
 
 ## CI policy
 

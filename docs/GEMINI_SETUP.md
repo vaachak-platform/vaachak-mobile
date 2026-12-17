@@ -1,8 +1,8 @@
-# Google Gemini — Vaachak v2.0.0
+# Google Gemini — Vaachak v3.0.0
 
 [User guide](USER_GUIDE.md) · [Cloudflare image provider](../integrations/cloudflare-worker/README.md) · [Security](../SECURITY.md)
 
-Gemini is an optional bring-your-own-key **text** provider for Explain, Who, Recap and Recall. Visualize uses a separately configured Cloudflare endpoint. Local reading does not require either service. Vaachak v2.0.0 connects directly to the Gemini Developer API, not to a Vaachak-hosted Gemini service, Vertex AI, or a consumer Gemini subscription.
+Gemini is an optional bring-your-own-key **text** provider for Explain, Who, Recap and Recall. Visualize uses a separately configured Cloudflare endpoint. Local reading does not require either service. Vaachak connects directly to the Gemini Developer API, not to a Vaachak-hosted Gemini service, Vertex AI, or a consumer Gemini subscription.
 
 ## 1. Check eligibility and create an API key
 
