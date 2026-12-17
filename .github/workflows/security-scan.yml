@@ -6,11 +6,13 @@ on:
     paths-ignore:
       - "docs/**"
       - "**/*.md"
+      - "tools/release/**"
   pull_request:
     branches: ["main"]
     paths-ignore:
       - "docs/**"
       - "**/*.md"
+      - "tools/release/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
