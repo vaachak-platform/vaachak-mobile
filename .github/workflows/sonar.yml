@@ -6,11 +6,13 @@ on:
     paths-ignore:
       - "docs/**"
       - "**/*.md"
+      - "tools/release/**"
   pull_request:
     branches: ["main"]
     paths-ignore:
       - "docs/**"
       - "**/*.md"
+      - "tools/release/**"
     types: [opened, synchronize, reopened]
 
 concurrency:
