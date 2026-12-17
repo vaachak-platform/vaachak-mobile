@@ -1,6 +1,6 @@
 # D92 — Vaachak v3.0.0 release record
 
-**Status: in preparation.** Fill in the artifact table from the output of `tools/release/publish-release.sh` and the acceptance results before publishing the GitHub release. Do not mark anything as passed without evidence.
+**Status: published.** [Release v3.0.0](https://github.com/vaachak-platform/vaachak-mobile/releases/tag/v3.0.0), December 17, 2026 14:38 EST (19:38 UTC). Built, verified and staged with `tools/release/publish-release.sh`.
 
 ## Scope (since v2.0.0)
 
@@ -20,20 +20,24 @@ Release notes: [docs/releases/v3.0.0.md](../releases/v3.0.0.md).
 
 | Item | Value |
 | --- | --- |
-| Source commit / v3.0.0 tag | _to record_ |
+| Source commit / v3.0.0 tag | `371ad09ba3b984e7abed0192d0b36627d78c4032` |
 | Application ID | `org.vaachak.reader.leisure` |
 | Version | `3.0.0` / code `4` |
-| APK | `LeisureVaachak-v3.0.0-release.apk` (_size to record_) |
-| APK SHA-256 | _to record_ |
+| APK | `LeisureVaachak-v3.0.0-release.apk` (24,898,060 bytes) |
+| APK SHA-256 | `453044864406f156da05b4b373066235e7f9319540cd1d113c2a9dff87b25c1d` |
 | Signing certificate SHA-256 | `8571718ef15beb7434042fa83846a3a2aba2469487b5f3f99f9326e5453af881` |
 
 ## Signing change
 
 v3.0.0 is the first release signed with the 2026 key. The v2.0.0 key (`9b2047…f292`) is retired because its password was lost; see [release signing](../RELEASE_SIGNING.md). The maintainer confirmed v2.0.0 had no installs. Anyone who did install it must uninstall it before installing v3.0.0.
 
-## Acceptance to record before publishing
+## Post-publication verification
 
-- [ ] All CI workflows green on the release commit.
+On 2026-12-17 the published assets were downloaded from the release page and checked independently: `SHA256SUMS.txt` matches the APK, GitHub's asset digest matches, the APK Signature Scheme v2 block has exactly one signer whose certificate SHA-256 is `8571718e…af881`, and the tag points at `371ad09`, the head of `main` after [PR #128](https://github.com/vaachak-platform/vaachak-mobile/pull/128). All CI workflows passed on the v3.0.0 preparation PR [#124](https://github.com/vaachak-platform/vaachak-mobile/pull/124); #128 changed only release scripts and workflow path filters.
+
+## Acceptance (unchecked items have no recorded evidence)
+
+- [x] CI workflows green on the release preparation PR (#124).
 - [ ] Signed APK installed on a phone (record model) and an e-ink device (record model).
 - [ ] Hindi and one other Indian-language EPUB: language detected, Noto Indic renders, read-aloud uses the right voice.
 - [ ] Wikisource: search and download one book in at least one language against the live service.
