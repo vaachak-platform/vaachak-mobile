@@ -17,7 +17,7 @@ if ! grep -q 'VAACHAK_KEYSTORE_FILE' "$repo_root/leisure/build.gradle.kts"; then
   exit 1
 fi
 
-DEFAULT_KEYSTORE="$HOME/.config/vaachak/signing/vaachak-release-2026.p12"
+DEFAULT_KEYSTORE="$HOME/.config/vaachak/signing/vaachak-leisure.p12"
 printf 'Keystore path [%s]: ' "$DEFAULT_KEYSTORE"
 IFS= read -r key_path
 key_path="${key_path:-$DEFAULT_KEYSTORE}"
@@ -33,9 +33,9 @@ fi
 # Canonical path permits spaces and relative paths entered by users.
 key_parent="$(cd "$(dirname "$key_path")" && pwd -P)"
 key_path="$key_parent/$(basename "$key_path")"
-printf 'Key alias [vaachak-release-2026]: '
+printf 'Key alias [vaachak-leisure]: '
 IFS= read -r key_alias
-key_alias="${key_alias:-vaachak-release-2026}"
+key_alias="${key_alias:-vaachak-leisure}"
 if [[ -z "$key_alias" ]]; then
   echo 'ERROR: key alias cannot be empty.' >&2
   exit 1

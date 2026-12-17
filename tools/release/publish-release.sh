@@ -71,12 +71,19 @@ bash tools/release/build-interactive-release.sh
 
 # ---------------------------------------------------------------- 4. verify
 step "Verifying the APK"
-cert_out="$("$apksigner" verify --verbose --print-certs "$apk_built")"
-grep -q '^Verified using v2 scheme (APK Signature Scheme v2): true' <<<"$cert_out" \
-  || die "APK is not signed with signature scheme v2."
-actual_cert="$(sed -nE 's/^Signer #1 certificate SHA-256 digest: ([0-9a-f]{64})$/\1/p' <<<"$cert_out")"
-signers="$(grep -c '^Signer #[0-9]* certificate SHA-256 digest' <<<"$cert_out" || true)"
-[[ "$signers" -eq 1 ]] || die "expected exactly one signer, found $signers."
+cert_out="$("$apksigner" verify --verbose --print-certs "$apk_built" 2>&1 | tr -d '\r')" \
+  || { printf '%s\n' "$cert_out" >&2; die "apksigner could not verify the APK."; }
+grep -qiE 'Verified using v2 scheme.*: true' <<<"$cert_out" \
+  || { printf '%s\n' "$cert_out" >&2; die "APK is not signed with signature scheme v2."; }
+# apksigner labels signers differently across build-tools versions ("Signer #1", "Signer (minSdkVersion=..)"),
+# so collect every certificate digest it prints, whatever the label.
+digests="$(grep -oiE 'certificate SHA-256 digest: [0-9a-f]{64}' <<<"$cert_out" | awk '{print tolower($NF)}' | sort -u)"
+signers="$(grep -c . <<<"$digests" || true)"
+if [[ "$signers" -ne 1 ]]; then
+  printf '%s\n' "$cert_out" >&2
+  die "expected exactly one signing certificate, found $signers (apksigner output above)."
+fi
+actual_cert="$digests"
 [[ "$actual_cert" == "$expected_cert" ]] || die "signer certificate $actual_cert does not match $expected_cert. Wrong keystore?"
 echo "Signer certificate matches."
 
