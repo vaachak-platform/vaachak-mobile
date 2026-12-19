@@ -1,0 +1,5 @@
+profile: s25-ultra
+device: samsung SM-S938U1
+android: 17 (API 37)
+screen: 1080x2340 at 450dpi
+app: 3.0.0
