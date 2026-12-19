@@ -12,12 +12,6 @@ screen: 1080x2340 at 450dpi
 app: 3.0.0
 ```
 
-### 01-welcome
-
-First launch on a fresh install: multi-user and offline choices
-
-<img src="s25-ultra/01-welcome.png" alt="01-welcome on s25-ultra, Vaachak Leisure v3.0.0" width="320">
-
 ### 02-profile-picker
 
 Relaunch with Local Multi-User Mode on: the profile picker
@@ -29,24 +23,6 @@ Relaunch with Local Multi-User Mode on: the profile picker
 Books tab, folder view with a few sample covers
 
 <img src="s25-ultra/03-books.png" alt="03-books on s25-ultra, Vaachak Leisure v3.0.0" width="320">
-
-### 04-books-delete
-
-Books: a cover's menu > Delete (cancel afterwards)
-
-<img src="s25-ultra/04-books-delete.png" alt="04-books-delete on s25-ultra, Vaachak Leisure v3.0.0" width="320">
-
-### 05-comics
-
-Comics tab with CBZ/CBR covers and progress
-
-<img src="s25-ultra/05-comics.png" alt="05-comics on s25-ultra, Vaachak Leisure v3.0.0" width="320">
-
-### 06-comic-reader
-
-A sample comic open, controls showing
-
-<img src="s25-ultra/06-comic-reader.png" alt="06-comic-reader on s25-ultra, Vaachak Leisure v3.0.0" width="320">
 
 ### 07-audio
 
