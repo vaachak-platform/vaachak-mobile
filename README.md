@@ -14,7 +14,7 @@ Privacy-aware, offline-first Android leisure reader for phones, tablets and e-in
 
 **Current production release: [v3.0.0](https://github.com/vaachak-platform/vaachak-mobile/releases/tag/v3.0.0)** — Android 11 (API 30) or newer.
 
-[Download APK](https://github.com/vaachak-platform/vaachak-mobile/releases/download/v3.0.0/LeisureVaachak-v3.0.0-release.apk) · [Installation and checksum verification](docs/INSTALL_INSTRUCTIONS.md) · [User guide](docs/USER_GUIDE.md) · [Release notes](docs/releases/v3.0.0.md) · [Screenshots](docs/images/v2.0.0/README.md)
+[Download APK](https://github.com/vaachak-platform/vaachak-mobile/releases/download/v3.0.0/LeisureVaachak-v3.0.0-release.apk) · [Installation and checksum verification](docs/INSTALL_INSTRUCTIONS.md) · [User guide](docs/USER_GUIDE.md) · [Release notes](docs/releases/v3.0.0.md) · [Screenshots](docs/images/v3.0.0/README.md)
 
 ## Available in v3.0.0
 
@@ -67,8 +67,9 @@ Android CI, lint/static analysis, SonarCloud, CodeQL and MobSF qualify changes. 
 - [Installation](docs/INSTALL_INSTRUCTIONS.md) — APK verification and installation.
 - [Google Gemini setup](docs/GEMINI_SETUP.md) and [Cloudflare Worker setup](integrations/cloudflare-worker/README.md).
 - [Release notes for v3.0.0](docs/releases/v3.0.0.md) and [release record](docs/product/D92_RELEASE_V3_0_0.md).
+- [v3.0.0 screenshot gallery](docs/images/v3.0.0/README.md) — Samsung Galaxy S25 Ultra and BOOX Leaf 3C, generated from the captured PNGs.
 - [v2.0.0 screenshot gallery](docs/images/v2.0.0/README.md) — production screenshots from v2.0.0; v3.0.0 screens are captured with the tour below.
-- [Screenshot tour](docs/screens.txt) — every screen to capture for a release; `bash tools/screenshots/leisure_screenshots.sh device` walks it over adb, and CI runs `check` so a new screen cannot be left out.
+- [Screenshot tour](docs/screens.txt) — every screen to capture for a release; `bash tools/screenshots/leisure_screenshots.sh --profile s25-ultra device` (or `--profile boox-leaf3c`) walks it over adb, and CI runs `check` so a new screen cannot be left out.
 - [Architecture](ARCHITECTURE.md) and [security](SECURITY.md).
 - [Roadmap](ROADMAP.md) — shipped scope and future priorities.
 - [Release record](docs/product/D91_RELEASE_V2_0_0.md) — evidence, limitations and published artifact.
