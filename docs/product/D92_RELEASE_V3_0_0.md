@@ -43,7 +43,7 @@ On 2026-12-17 the published assets were downloaded from the release page and che
 - [ ] Wikisource: search and download one book in at least one language against the live service.
 - [ ] Gemini text test and Cloudflare image test still pass.
 - [ ] EPUB, comic and audiobook regression on the release APK.
-- [ ] v3.0.0 screenshots captured with `tools/screenshots/leisure_screenshots.sh device docs/images/v3.0.0`.
+- [ ] v3.0.0 screenshots captured on the Samsung Galaxy S25 Ultra (`tools/screenshots/leisure_screenshots.sh --profile s25-ultra device`) and the BOOX Leaf 3C (`--profile boox-leaf3c`, add `--serial` if both are attached), then `gallery` run to refresh docs/images/v3.0.0/README.md. The script records each device in `device.txt`, which also satisfies the phone and e-ink device lines above.
 
 ## Remaining limitations
 

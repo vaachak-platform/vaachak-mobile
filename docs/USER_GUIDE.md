@@ -1,6 +1,6 @@
 # Vaachak v3.0.0 user guide
 
-For Android 11 and later. Start with the [installation guide](INSTALL_INSTRUCTIONS.md). The [v2.0.0 screenshot gallery](images/v2.0.0/README.md) follows most screens below; features marked as new in v3.0.0 are not in that gallery. Screens vary with window width, theme and font scale.
+For Android 11 and later. Start with the [installation guide](INSTALL_INSTRUCTIONS.md). The [v3.0.0 screenshot gallery](images/v3.0.0/README.md) shows the screens on a Samsung Galaxy S25 Ultra and a BOOX Leaf 3C once captured; until then the [v2.0.0 gallery](images/v2.0.0/README.md) follows most screens, and features marked as new in v3.0.0 are not in it. On the BOOX Leaf 3C, set **App-wide Theme** to E-ink. Screens vary with window width, theme and font scale.
 
 ## 1. First launch and library navigation
 
